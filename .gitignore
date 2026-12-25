@@ -1,0 +1,20 @@
+# Dépendances et journaux
+node_modules/
+*.log
+
+# Données des élèves (server.js) et parties exportées : à ne jamais publier
+data/
+*sauvegarde*.json
+certificat_*.pdf
+
+# Corrigés générés
+corrige*.html
+
+# Secrets, archives, fichiers locaux
+.env
+repo github a mettre a jour via github cli .txt
+*.zip
+.freebuff/
+.DS_Store
+Thumbs.db
+.vscode/

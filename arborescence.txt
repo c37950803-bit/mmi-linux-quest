@@ -1,0 +1,49 @@
+mmi_linux_quest_v2/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── deploy-pages.yml
+├── .gitignore
+├── LICENSE
+├── assets/
+│   └── arborescence_linux.svg
+├── css/
+│   └── style.css
+├── docs/
+│   ├── GUIDE_ENSEIGNANT.md
+│   ├── README.md
+│   ├── cahier_des_charges_MMI_Linux_Quest.md
+│   ├── commandes_image_linux.html
+│   └── strategie_migration_linux_quest.html
+├── index.html
+├── js/
+│   ├── certificate.js
+│   ├── cloud.js
+│   ├── commandes-avancees.js
+│   ├── commands.js
+│   ├── config.js
+│   ├── epreuves.js
+│   ├── game.js
+│   ├── jokers.js
+│   ├── linux.js
+│   ├── man.js
+│   ├── manuels.js
+│   ├── missions.js
+│   ├── nouvelles-commandes.js
+│   ├── panneau.js
+│   ├── suivi.js
+│   ├── terminal.js
+│   ├── vendor/
+│   │   ├── jspdf.LICENSE.txt
+│   │   └── jspdf.umd.min.js
+│   └── vfs.js
+├── lib/
+│   ├── LICENSE-v86.txt
+│   ├── data.js   <== À COPIER ICI (non fourni)
+│   └── libv86.js
+├── server.js
+└── tests/
+    ├── playthrough.js
+    └── solutions.js
+
+Placez data.js dans lib/ sous ce nom exact, puis ouvrez index.html.

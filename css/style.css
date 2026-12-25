@@ -1,0 +1,1699 @@
+/*
+ * FICHIER : css/style.css
+ * CE QU'IL FAIT : Toute l'apparence du jeu : couleurs, disposition, animations.
+ * SA FONCTION : Un « sélecteur » désigne des éléments ; les lignes entre accolades les habillent.
+ */
+/* ============================================================
+ * MMI Linux Quest — Feuille de style
+ * Ambiance terminal rétro : fond sombre, texte vert, monospace.
+ * ============================================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0c1117;
+  /* variable de couleur réutilisable avec var() */
+  --bg-terminal: #10161d;
+  /* variable de couleur réutilisable avec var() */
+  --fg: #d8e1ea;
+  /* variable de couleur réutilisable avec var() */
+  --green: #57d364;
+  /* variable de couleur réutilisable avec var() */
+  --cyan: #4dd0e1;
+  /* variable de couleur réutilisable avec var() */
+  --yellow: #ffd166;
+  /* variable de couleur réutilisable avec var() */
+  --red: #ff6b6b;
+  /* variable de couleur réutilisable avec var() */
+  --blue: #6ea8fe;
+  /* variable de couleur réutilisable avec var() */
+  --dim: #8b98a5;
+  /* variable de couleur réutilisable avec var() */
+  --accent: #7b5cff;
+  /* variable de couleur réutilisable avec var() */
+  --mono: "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, "DejaVu Sans Mono", monospace;
+  /* variable de couleur réutilisable avec var() */
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  /* fond */
+  color: var(--fg);
+  /* couleur du texte */
+  font-family: var(--mono);
+  /* police */
+  font-size: 15px;
+  /* taille du texte */
+}
+
+#app {
+  display: flex;
+  /* mode d'affichage */
+  flex-direction: column;
+  /* sens de la disposition */
+  height: 100vh;
+  /* hauteur */
+  max-width: 1100px;
+  /* largeur maximale */
+  margin: 0 auto;
+  /* marge extérieure */
+  padding: 10px;
+  /* marge intérieure */
+  gap: 8px;
+  /* espace entre éléments */
+}
+
+/* ---------------- Barre du haut ---------------- */
+
+#topbar {
+  display: flex;
+  /* mode d'affichage */
+  align-items: center;
+  /* alignement transversal */
+  gap: 16px;
+  /* espace entre éléments */
+  background: linear-gradient(90deg, #161d27, #131a22);
+  /* fond */
+  border: 1px solid #232d3a;
+  /* bordure */
+  border-radius: 10px;
+  /* coins arrondis */
+  padding: 10px 16px;
+  /* marge intérieure */
+}
+
+#brand {
+  font-weight: bold;
+  /* épaisseur du texte */
+  color: var(--green);
+  /* couleur du texte */
+  white-space: nowrap;
+  /* gestion des espaces */
+}
+
+#mission-info {
+  flex: 1;
+  min-width: 0;
+}
+
+#mission-label {
+  display: block;
+  /* mode d'affichage */
+  color: var(--cyan);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  white-space: nowrap;
+  /* gestion des espaces */
+  overflow: hidden;
+  /* que faire si ça dépasse */
+  text-overflow: ellipsis;
+  /* texte trop long */
+  margin-bottom: 5px;
+  /* marge en bas */
+}
+
+#progress-track {
+  height: 7px;
+  /* hauteur */
+  background: #1d2733;
+  /* fond */
+  border-radius: 4px;
+  /* coins arrondis */
+  overflow: hidden;
+  /* que faire si ça dépasse */
+}
+
+#progress-bar {
+  height: 100%;
+  /* hauteur */
+  width: 0%;
+  /* largeur */
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  /* fond */
+  border-radius: 4px;
+  /* coins arrondis */
+  transition: width .6s ease;
+  /* changement progressif */
+}
+
+#timer {
+  color: var(--dim);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  white-space: nowrap;
+  /* gestion des espaces */
+}
+
+/* ---------------- Terminal ---------------- */
+
+#screen {
+  flex: 1;
+  /* partage de la place */
+  background: var(--bg-terminal);
+  /* fond */
+  border: 1px solid #232d3a;
+  /* bordure */
+  border-radius: 10px;
+  /* coins arrondis */
+  padding: 14px 16px;
+  /* marge intérieure */
+  overflow-y: auto;
+  /* défilement vertical */
+  cursor: text;
+  /* forme de la souris */
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, .35);
+  /* ombre */
+}
+
+#output {
+  font-family: inherit;
+  /* police */
+  font-size: inherit;
+  /* taille du texte */
+  /* Texte sélectionnable et copiable (copier-coller libre) */
+  user-select: text;
+  /* texte sélectionnable */
+  -webkit-user-select: text;
+  white-space: pre-wrap;
+  /* gestion des espaces */
+  word-break: break-word;
+  /* coupure des mots */
+  line-height: 1.45;
+  /* hauteur de ligne */
+}
+
+#input-line {
+  display: flex;
+  /* mode d'affichage */
+  align-items: baseline;
+  /* alignement transversal */
+  line-height: 1.45;
+  /* hauteur de ligne */
+}
+
+#prompt {
+  color: var(--green);
+  white-space: pre;
+}
+
+#cmdline {
+  flex: 1;
+  /* partage de la place */
+  background: transparent;
+  /* fond */
+  border: none;
+  /* bordure */
+  outline: none;
+  /* contour de sélection */
+  color: var(--fg);
+  /* couleur du texte */
+  font-family: inherit;
+  /* police */
+  font-size: inherit;
+  /* taille du texte */
+  caret-color: var(--green);
+  /* couleur du curseur */
+  line-height: 1.45;
+  /* hauteur de ligne */
+  min-width: 40px;
+  /* largeur minimale */
+}
+
+/* Couleurs de sortie */
+.c-error {
+  color: var(--red);
+}
+
+.c-success {
+  color: var(--green);
+}
+
+.c-info {
+  color: var(--dim);
+}
+
+.c-hint {
+  color: var(--yellow);
+}
+
+.c-mission {
+  color: var(--cyan);
+}
+
+.c-dir {
+  color: var(--blue);
+  font-weight: bold;
+}
+
+.c-exec {
+  color: var(--green);
+  font-weight: bold;
+}
+
+.c-cmd {
+  color: var(--cyan);
+}
+
+.c-prompt {
+  color: var(--green);
+}
+
+.c-typed {
+  color: #ffffff;
+}
+
+.c-logo {
+  color: var(--accent);
+}
+
+/* ---------------- Barre d'aide en bas ---------------- */
+
+#hintbar {
+  display: flex;
+  /* mode d'affichage */
+  flex-wrap: wrap;
+  /* retour à la ligne */
+  gap: 6px 18px;
+  /* espace entre éléments */
+  justify-content: center;
+  /* répartition dans la largeur */
+  color: var(--dim);
+  /* couleur du texte */
+  font-size: 12px;
+  /* taille du texte */
+  padding: 4px 8px 8px;
+  /* marge intérieure */
+}
+
+#hintbar b {
+  color: var(--cyan);
+  font-weight: normal;
+}
+
+#hint-cert,
+#hint-export {
+  cursor: pointer;
+  /* forme de la souris */
+  border: 1px solid #2a3648;
+  /* bordure */
+  border-radius: 6px;
+  /* coins arrondis */
+  padding: 2px 8px;
+  /* marge intérieure */
+  background: #121a24;
+  /* fond */
+  transition: border-color .15s, color .15s;
+  /* changement progressif */
+}
+
+#hint-cert:hover,
+#hint-cert:focus-visible,
+#hint-export:hover,
+#hint-export:focus-visible {
+  border-color: var(--yellow);
+  /* couleur de bordure */
+  color: var(--fg);
+  /* couleur du texte */
+  outline: none;
+  /* contour de sélection */
+}
+
+#hint-cert b,
+#hint-export b {
+  color: var(--yellow);
+}
+
+/* ---------------- Éditeur nano ---------------- */
+
+#editor {
+  display: none;
+  /* mode d'affichage */
+  position: fixed;
+  /* mode de placement */
+  inset: 0;
+  /* distance aux quatre bords */
+  background: rgba(5, 8, 12, .75);
+  /* fond */
+  z-index: 50;
+  /* ordre d'empilement */
+  align-items: center;
+  /* alignement transversal */
+  justify-content: center;
+  /* répartition dans la largeur */
+  padding: 20px;
+  /* marge intérieure */
+}
+
+#editor.visible {
+  display: flex;
+}
+
+#editor-window {
+  width: min(760px, 100%);
+  /* largeur */
+  height: min(520px, 90vh);
+  /* hauteur */
+  background: #0e141b;
+  /* fond */
+  border: 1px solid #2a3648;
+  /* bordure */
+  border-radius: 10px;
+  /* coins arrondis */
+  display: flex;
+  /* mode d'affichage */
+  flex-direction: column;
+  /* sens de la disposition */
+  overflow: hidden;
+  /* que faire si ça dépasse */
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+  /* ombre */
+}
+
+#editor-title {
+  background: #1c2634;
+  /* fond */
+  color: var(--fg);
+  /* couleur du texte */
+  padding: 8px 14px;
+  /* marge intérieure */
+  font-size: 13px;
+  /* taille du texte */
+  text-align: center;
+  /* alignement du texte */
+}
+
+#editor-area {
+  flex: 1;
+  /* partage de la place */
+  background: #0e141b;
+  /* fond */
+  color: var(--fg);
+  /* couleur du texte */
+  border: none;
+  /* bordure */
+  outline: none;
+  /* contour de sélection */
+  resize: none;
+  padding: 12px 14px;
+  /* marge intérieure */
+  font-family: var(--mono);
+  /* police */
+  font-size: 14px;
+  /* taille du texte */
+  line-height: 1.5;
+  /* hauteur de ligne */
+}
+
+#editor-buttons {
+  display: flex;
+  /* mode d'affichage */
+  gap: 10px;
+  /* espace entre éléments */
+  padding: 10px 14px;
+  /* marge intérieure */
+  background: #1c2634;
+  /* fond */
+}
+
+#editor-buttons button {
+  font-family: var(--mono);
+  /* police */
+  font-size: 13px;
+  /* taille du texte */
+  padding: 6px 14px;
+  /* marge intérieure */
+  border-radius: 6px;
+  /* coins arrondis */
+  border: 1px solid #33415a;
+  /* bordure */
+  background: #101a26;
+  /* fond */
+  color: var(--fg);
+  /* couleur du texte */
+  cursor: pointer;
+  /* forme de la souris */
+}
+
+#editor-buttons button:hover {
+  background: #1a2a3d;
+  border-color: var(--cyan);
+}
+
+#editor-save {
+  color: var(--green);
+}
+
+#editor-quit {
+  color: var(--red);
+}
+
+/* ---------------- Écran d'identification ---------------- */
+
+#loginmodal {
+  display: none;
+  /* mode d'affichage */
+  position: fixed;
+  /* mode de placement */
+  inset: 0;
+  /* distance aux quatre bords */
+  background: rgba(5, 8, 12, .88);
+  /* fond */
+  z-index: 70;
+  /* ordre d'empilement */
+  align-items: center;
+  /* alignement transversal */
+  justify-content: center;
+  /* répartition dans la largeur */
+  padding: 20px;
+  /* marge intérieure */
+}
+
+#loginmodal.visible {
+  display: flex;
+}
+
+#loginmodal-window {
+  width: min(460px, 100%);
+  /* largeur */
+  background: #0e141b;
+  /* fond */
+  border: 1px solid var(--green);
+  /* bordure */
+  border-radius: 12px;
+  /* coins arrondis */
+  padding: 24px 26px;
+  /* marge intérieure */
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(87, 211, 100, .12);
+  /* ombre */
+}
+
+#loginmodal-window h2 {
+  color: var(--green);
+  /* couleur du texte */
+  font-size: 20px;
+  /* taille du texte */
+  margin-bottom: 12px;
+  /* marge en bas */
+  text-align: center;
+  /* alignement du texte */
+}
+
+#loginmodal-window p {
+  color: var(--dim);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  line-height: 1.5;
+  /* hauteur de ligne */
+  margin-bottom: 10px;
+  /* marge en bas */
+  text-align: center;
+  /* alignement du texte */
+}
+
+#loginmodal-window label {
+  display: block;
+  /* mode d'affichage */
+  color: var(--cyan);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  margin: 10px 0 4px;
+  /* marge extérieure */
+}
+
+#loginmodal-window input {
+  width: 100%;
+  /* largeur */
+  background: #101a26;
+  /* fond */
+  border: 1px solid #33415a;
+  /* bordure */
+  border-radius: 6px;
+  /* coins arrondis */
+  color: var(--fg);
+  /* couleur du texte */
+  font-family: var(--mono);
+  /* police */
+  font-size: 14px;
+  /* taille du texte */
+  padding: 8px 10px;
+  /* marge intérieure */
+  outline: none;
+  /* contour de sélection */
+}
+
+#loginmodal-window input:focus {
+  border-color: var(--green);
+}
+
+#login-error {
+  color: var(--red) !important;
+  /* couleur du texte */
+  min-height: 16px;
+  /* hauteur minimale */
+  margin: 8px 0 0 !important;
+  /* marge extérieure */
+}
+
+#login-info {
+  color: var(--green) !important;
+  /* couleur du texte */
+  min-height: 16px;
+  /* hauteur minimale */
+  margin: 4px 0 0 !important;
+  /* marge extérieure */
+}
+
+#login-cloud {
+  font-size: 11px !important;
+  margin: 10px 0 0 !important;
+}
+
+#login-import-row {
+  margin-top: 12px;
+}
+
+#login-import {
+  width: 100%;
+  /* largeur */
+  font-family: var(--mono);
+  /* police */
+  font-size: 13px;
+  /* taille du texte */
+  padding: 8px 12px;
+  /* marge intérieure */
+  border-radius: 6px;
+  /* coins arrondis */
+  border: 1px solid #33415a;
+  /* bordure */
+  background: #101a26;
+  /* fond */
+  color: var(--cyan);
+  /* couleur du texte */
+  cursor: pointer;
+  /* forme de la souris */
+}
+
+#login-import:hover {
+  border-color: var(--cyan);
+}
+
+#loginmodal-buttons {
+  margin-top: 12px;
+}
+
+#login-start {
+  width: 100%;
+  /* largeur */
+  font-family: var(--mono);
+  /* police */
+  font-size: 14px;
+  /* taille du texte */
+  padding: 10px 14px;
+  /* marge intérieure */
+  border-radius: 6px;
+  /* coins arrondis */
+  border: 1px solid var(--green);
+  /* bordure */
+  background: linear-gradient(90deg, #1c5f2e, #2e7d43);
+  /* fond */
+  color: #fff;
+  /* couleur du texte */
+  cursor: pointer;
+  /* forme de la souris */
+}
+
+#login-start:hover {
+  filter: brightness(1.2);
+}
+
+#login-sessions {
+  margin-top: 16px;
+  border-top: 1px solid #223042;
+  padding-top: 12px;
+}
+
+#login-sessions-title {
+  font-size: 12px !important;
+}
+
+#login-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.login-session {
+  display: flex;
+  /* mode d'affichage */
+  justify-content: space-between;
+  /* répartition dans la largeur */
+  gap: 10px;
+  /* espace entre éléments */
+  font-family: var(--mono);
+  /* police */
+  font-size: 13px;
+  /* taille du texte */
+  text-align: left;
+  /* alignement du texte */
+  padding: 8px 12px;
+  /* marge intérieure */
+  border-radius: 6px;
+  /* coins arrondis */
+  border: 1px solid #33415a;
+  /* bordure */
+  background: #101a26;
+  /* fond */
+  color: var(--fg);
+  /* couleur du texte */
+  cursor: pointer;
+  /* forme de la souris */
+}
+
+.login-session:hover {
+  border-color: var(--cyan);
+  background: #152232;
+}
+
+.login-session .progress {
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.login-session .done {
+  color: var(--green);
+}
+
+.login-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.login-row .login-session {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-delete {
+  font-family: var(--mono);
+  /* police */
+  font-size: 13px;
+  /* taille du texte */
+  padding: 0 10px;
+  /* marge intérieure */
+  border-radius: 6px;
+  /* coins arrondis */
+  border: 1px solid #33415a;
+  /* bordure */
+  background: #101a26;
+  /* fond */
+  color: var(--dim);
+  /* couleur du texte */
+  cursor: pointer;
+  /* forme de la souris */
+}
+
+.login-delete:hover,
+.login-delete:focus-visible {
+  border-color: var(--red);
+  /* couleur de bordure */
+  color: var(--red);
+  /* couleur du texte */
+  outline: none;
+  /* contour de sélection */
+}
+
+/* ---------------- Fenêtre mot de passe ---------------- */
+
+#pwdmodal {
+  display: none;
+  /* mode d'affichage */
+  position: fixed;
+  /* mode de placement */
+  inset: 0;
+  /* distance aux quatre bords */
+  background: rgba(5, 8, 12, .88);
+  /* fond */
+  z-index: 80;
+  /* ordre d'empilement */
+  align-items: center;
+  /* alignement transversal */
+  justify-content: center;
+  /* répartition dans la largeur */
+  padding: 20px;
+  /* marge intérieure */
+}
+
+#pwdmodal.visible {
+  display: flex;
+}
+
+#pwdmodal-window {
+  width: min(440px, 100%);
+  /* largeur */
+  background: #0e141b;
+  /* fond */
+  border: 1px solid var(--yellow);
+  /* bordure */
+  border-radius: 12px;
+  /* coins arrondis */
+  padding: 24px 26px;
+  /* marge intérieure */
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(255, 211, 64, .12);
+  /* ombre */
+}
+
+#pwdmodal-window h2 {
+  color: var(--yellow);
+  /* couleur du texte */
+  font-size: 18px;
+  /* taille du texte */
+  margin-bottom: 10px;
+  /* marge en bas */
+  text-align: center;
+  /* alignement du texte */
+}
+
+#pwdmodal-window p {
+  color: var(--dim);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  line-height: 1.5;
+  /* hauteur de ligne */
+  margin-bottom: 10px;
+  /* marge en bas */
+  text-align: center;
+  /* alignement du texte */
+}
+
+#pwdmodal-window label {
+  display: block;
+  /* mode d'affichage */
+  color: var(--cyan);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  margin: 10px 0 4px;
+  /* marge extérieure */
+}
+
+#pwdmodal-window input {
+  width: 100%;
+  /* largeur */
+  background: #101a26;
+  /* fond */
+  border: 1px solid #33415a;
+  /* bordure */
+  border-radius: 6px;
+  /* coins arrondis */
+  color: var(--fg);
+  /* couleur du texte */
+  font-family: var(--mono);
+  /* police */
+  font-size: 14px;
+  /* taille du texte */
+  padding: 8px 10px;
+  /* marge intérieure */
+  outline: none;
+  /* contour de sélection */
+}
+
+#pwdmodal-window input:focus {
+  border-color: var(--yellow);
+}
+
+#pwd-confirm-row[hidden] {
+  display: none;
+}
+
+#pwd-error {
+  color: var(--red) !important;
+  /* couleur du texte */
+  min-height: 16px;
+  /* hauteur minimale */
+  margin: 8px 0 0 !important;
+  /* marge extérieure */
+}
+
+#pwdmodal-buttons {
+  display: flex;
+  /* mode d'affichage */
+  gap: 10px;
+  /* espace entre éléments */
+  margin-top: 12px;
+  /* marge en haut */
+}
+
+#pwdmodal-buttons button {
+  flex: 1;
+  /* partage de la place */
+  font-family: var(--mono);
+  /* police */
+  font-size: 13px;
+  /* taille du texte */
+  padding: 9px 14px;
+  /* marge intérieure */
+  border-radius: 6px;
+  /* coins arrondis */
+  border: 1px solid #33415a;
+  /* bordure */
+  cursor: pointer;
+  /* forme de la souris */
+}
+
+#pwd-ok {
+  background: linear-gradient(90deg, #7a5a12, #a07a1c);
+  /* fond */
+  color: #fff;
+  /* couleur du texte */
+  border-color: var(--yellow);
+  /* couleur de bordure */
+}
+
+#pwd-ok:hover {
+  filter: brightness(1.2);
+}
+
+#pwd-cancel {
+  background: #101a26;
+  color: var(--dim);
+}
+
+#pwd-cancel:hover {
+  color: var(--fg);
+  border-color: var(--cyan);
+}
+
+#student-label {
+  color: var(--yellow);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  white-space: nowrap;
+  /* gestion des espaces */
+  overflow: hidden;
+  /* que faire si ça dépasse */
+  text-overflow: ellipsis;
+  /* texte trop long */
+  max-width: 180px;
+  /* largeur maximale */
+}
+
+#cert-identity {
+  text-align: center;
+  /* alignement du texte */
+  color: var(--yellow) !important;
+  /* couleur du texte */
+  font-size: 15px !important;
+  /* taille du texte */
+  margin: 4px 0 !important;
+  /* marge extérieure */
+}
+
+#hint-logout {
+  cursor: pointer;
+  /* forme de la souris */
+  border: 1px solid #2a3648;
+  /* bordure */
+  border-radius: 6px;
+  /* coins arrondis */
+  padding: 2px 8px;
+  /* marge intérieure */
+  background: #121a24;
+  /* fond */
+  transition: border-color .15s, color .15s;
+  /* changement progressif */
+}
+
+#hint-logout:hover,
+#hint-logout:focus-visible {
+  border-color: var(--green);
+  /* couleur de bordure */
+  color: var(--fg);
+  /* couleur du texte */
+  outline: none;
+  /* contour de sélection */
+}
+
+#hint-logout b {
+  color: var(--green);
+}
+
+/* ---------------- Pop-up du certificat ---------------- */
+
+#certmodal {
+  display: none;
+  /* mode d'affichage */
+  position: fixed;
+  /* mode de placement */
+  inset: 0;
+  /* distance aux quatre bords */
+  background: rgba(5, 8, 12, .8);
+  /* fond */
+  z-index: 60;
+  /* ordre d'empilement */
+  align-items: center;
+  /* alignement transversal */
+  justify-content: center;
+  /* répartition dans la largeur */
+  padding: 20px;
+  /* marge intérieure */
+}
+
+#certmodal.visible {
+  display: flex;
+}
+
+#certmodal-window {
+  width: min(440px, 100%);
+  /* largeur */
+  background: #0e141b;
+  /* fond */
+  border: 1px solid var(--accent);
+  /* bordure */
+  border-radius: 12px;
+  /* coins arrondis */
+  padding: 24px 26px;
+  /* marge intérieure */
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(123, 92, 255, .15);
+  /* ombre */
+}
+
+#certmodal-window h2 {
+  color: var(--yellow);
+  /* couleur du texte */
+  font-size: 18px;
+  /* taille du texte */
+  margin-bottom: 12px;
+  /* marge en bas */
+  text-align: center;
+  /* alignement du texte */
+}
+
+#certmodal-window p {
+  color: var(--dim);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  line-height: 1.5;
+  /* hauteur de ligne */
+  margin-bottom: 14px;
+  /* marge en bas */
+  text-align: center;
+  /* alignement du texte */
+}
+
+#certmodal-window label {
+  display: block;
+  /* mode d'affichage */
+  color: var(--cyan);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  margin: 10px 0 4px;
+  /* marge extérieure */
+}
+
+#certmodal-window input {
+  width: 100%;
+  /* largeur */
+  background: #101a26;
+  /* fond */
+  border: 1px solid #33415a;
+  /* bordure */
+  border-radius: 6px;
+  /* coins arrondis */
+  color: var(--fg);
+  /* couleur du texte */
+  font-family: var(--mono);
+  /* police */
+  font-size: 14px;
+  /* taille du texte */
+  padding: 8px 10px;
+  /* marge intérieure */
+  outline: none;
+  /* contour de sélection */
+}
+
+#certmodal-window input:focus {
+  border-color: var(--accent);
+}
+
+#cert-error {
+  color: var(--red) !important;
+  /* couleur du texte */
+  min-height: 16px;
+  /* hauteur minimale */
+  margin: 8px 0 0 !important;
+  /* marge extérieure */
+}
+
+#certmodal-buttons {
+  display: flex;
+  /* mode d'affichage */
+  gap: 10px;
+  /* espace entre éléments */
+  margin-top: 12px;
+  /* marge en haut */
+  flex-wrap: wrap;
+  /* retour à la ligne */
+}
+
+#certmodal-buttons button {
+  font-family: var(--mono);
+  /* police */
+  font-size: 13px;
+  /* taille du texte */
+  padding: 9px 14px;
+  /* marge intérieure */
+  border-radius: 6px;
+  /* coins arrondis */
+  border: 1px solid #33415a;
+  /* bordure */
+  cursor: pointer;
+  /* forme de la souris */
+}
+
+#cert-generate {
+  flex: 1;
+  /* partage de la place */
+  background: linear-gradient(90deg, #3a2d80, #5a3da8);
+  /* fond */
+  color: #fff;
+  /* couleur du texte */
+  border-color: var(--accent);
+  /* couleur de bordure */
+}
+
+#cert-generate:hover {
+  filter: brightness(1.2);
+}
+
+#cert-generate:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#cert-cancel {
+  background: #101a26;
+  color: var(--dim);
+}
+
+#cert-cancel:hover {
+  color: var(--fg);
+  border-color: var(--cyan);
+}
+
+/* ---------------- Mémo des commandes ---------------- */
+
+#memo-btn,
+#tree-btn {
+  font-family: var(--mono);
+  /* police */
+  font-size: 13px;
+  /* taille du texte */
+  color: var(--fg);
+  /* couleur du texte */
+  background: #121a24;
+  /* fond */
+  border: 1px solid #2a3648;
+  /* bordure */
+  border-radius: 6px;
+  /* coins arrondis */
+  padding: 5px 10px;
+  /* marge intérieure */
+  cursor: pointer;
+  /* forme de la souris */
+  white-space: nowrap;
+  /* gestion des espaces */
+  transition: border-color .15s, color .15s;
+  /* changement progressif */
+}
+
+#memo-btn:hover,
+#memo-btn:focus-visible,
+#tree-btn:hover,
+#tree-btn:focus-visible {
+  border-color: var(--cyan);
+  /* couleur de bordure */
+  color: var(--cyan);
+  /* couleur du texte */
+  outline: none;
+  /* contour de sélection */
+}
+
+#memomodal,
+#treemodal {
+  display: none;
+  /* mode d'affichage */
+  position: fixed;
+  /* mode de placement */
+  inset: 0;
+  /* distance aux quatre bords */
+  background: rgba(5, 8, 12, .8);
+  /* fond */
+  z-index: 55;
+  /* ordre d'empilement */
+  align-items: center;
+  /* alignement transversal */
+  justify-content: center;
+  /* répartition dans la largeur */
+  padding: 20px;
+  /* marge intérieure */
+}
+
+#memomodal.visible,
+#treemodal.visible {
+  display: flex;
+}
+
+#memomodal-window,
+#treemodal-window {
+  width: min(760px, 100%);
+  /* largeur */
+  max-height: 88vh;
+  /* hauteur maximale */
+  display: flex;
+  /* mode d'affichage */
+  flex-direction: column;
+  /* sens de la disposition */
+  background: #0e141b;
+  /* fond */
+  border: 1px solid var(--cyan);
+  /* bordure */
+  border-radius: 12px;
+  /* coins arrondis */
+  padding: 22px 24px 18px;
+  /* marge intérieure */
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(77, 208, 225, .12);
+  /* ombre */
+  /* Mémo sélectionnable et copiable (copier-coller libre) */
+  user-select: text;
+  /* texte sélectionnable */
+  -webkit-user-select: text;
+}
+
+#memomodal-window h2,
+#treemodal-window h2 {
+  color: var(--cyan);
+  /* couleur du texte */
+  font-size: 18px;
+  /* taille du texte */
+  margin-bottom: 8px;
+  /* marge en bas */
+}
+
+.memo-intro {
+  color: var(--dim);
+  /* couleur du texte */
+  font-size: 13px;
+  /* taille du texte */
+  line-height: 1.5;
+  /* hauteur de ligne */
+  margin-bottom: 12px;
+  /* marge en bas */
+}
+
+.memo-intro b {
+  color: var(--green);
+}
+
+.memo-scroll {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+#memo-table {
+  width: 100%;
+  /* largeur */
+  border-collapse: collapse;
+  font-size: 13px;
+  /* taille du texte */
+}
+
+#memo-table th {
+  position: sticky;
+  /* mode de placement */
+  top: 0;
+  /* distance du haut */
+  background: #0e141b;
+  /* fond */
+  color: var(--yellow);
+  /* couleur du texte */
+  text-align: left;
+  /* alignement du texte */
+  font-weight: normal;
+  /* épaisseur du texte */
+  padding: 6px 8px;
+  /* marge intérieure */
+  border-bottom: 1px solid #33415a;
+  /* bordure du bas */
+}
+
+#memo-table td {
+  padding: 6px 8px;
+  /* marge intérieure */
+  border-bottom: 1px solid #1d2733;
+  /* bordure du bas */
+  vertical-align: top;
+  line-height: 1.4;
+  /* hauteur de ligne */
+}
+
+#memo-table td:first-child {
+  white-space: nowrap;
+}
+
+#memo-table td:nth-child(3) {
+  color: var(--dim);
+}
+
+#memo-table tbody tr:hover {
+  background: #121b26;
+}
+
+#memomodal-window code {
+  color: var(--green);
+  /* couleur du texte */
+  font-family: var(--mono);
+  /* police */
+}
+
+#memomodal-window h3 {
+  color: var(--yellow);
+  /* couleur du texte */
+  font-size: 14px;
+  /* taille du texte */
+  font-weight: normal;
+  /* épaisseur du texte */
+  margin: 16px 0 6px;
+  /* marge extérieure */
+}
+
+#memo-notations {
+  list-style: none;
+  font-size: 13px;
+  /* taille du texte */
+  line-height: 1.7;
+  /* hauteur de ligne */
+  columns: 2;
+  column-gap: 24px;
+}
+
+#memomodal-buttons,
+#treemodal-buttons {
+  display: flex;
+  /* mode d'affichage */
+  justify-content: flex-end;
+  /* répartition dans la largeur */
+  margin-top: 14px;
+  /* marge en haut */
+}
+
+#memo-close,
+#tree-close {
+  font-family: var(--mono);
+  /* police */
+  font-size: 13px;
+  /* taille du texte */
+  padding: 8px 16px;
+  /* marge intérieure */
+  border-radius: 6px;
+  /* coins arrondis */
+  border: 1px solid #33415a;
+  /* bordure */
+  background: #101a26;
+  /* fond */
+  color: var(--fg);
+  /* couleur du texte */
+  cursor: pointer;
+  /* forme de la souris */
+}
+
+#memo-close:hover,
+#memo-close:focus-visible,
+#tree-close:hover,
+#tree-close:focus-visible {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  outline: none;
+}
+
+/* Fenêtre « Arborescence Linux » : l'image tient dans la fenêtre */
+#treemodal-window {
+  width: min(1000px, 100%);
+}
+
+.tree-figure {
+  overflow: auto;
+  /* que faire si ça dépasse */
+  min-height: 0;
+  /* hauteur minimale */
+  text-align: center;
+  /* alignement du texte */
+}
+
+.tree-figure img {
+  max-width: 100%;
+  /* largeur maximale */
+  max-height: calc(88vh - 150px);
+  /* hauteur maximale */
+  height: auto;
+  /* hauteur */
+  border-radius: 8px;
+  /* coins arrondis */
+  background: #fff;
+  /* fond */
+}
+
+.tree-open {
+  color: var(--dim);
+  /* couleur du texte */
+  font-size: 12px;
+  /* taille du texte */
+  margin-right: auto;
+  /* marge à droite */
+  align-self: center;
+}
+
+.tree-open a {
+  color: var(--cyan);
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 640px) {
+  body {
+    font-size: 13px;
+  }
+
+  #topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  #timer {
+    order: 2;
+  }
+
+  #mission-info {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  #hintbar {
+    font-size: 11px;
+    gap: 4px 10px;
+  }
+
+  #memo-btn span,
+  #tree-btn span {
+    display: none;
+  }
+
+  /* icône seule sur petit écran */
+  #memomodal,
+  #treemodal {
+    padding: 10px;
+  }
+
+  #memomodal-window,
+  #treemodal-window {
+    padding: 16px 14px 12px;
+    max-height: 92vh;
+  }
+
+  /* Mémo en fiches : commande + rôle sur une ligne, options en dessous */
+  #memo-table {
+    font-size: 12px;
+  }
+
+  #memo-table thead {
+    display: none;
+  }
+
+  #memo-table tr {
+    display: grid;
+    /* mode d'affichage */
+    grid-template-columns: 64px 1fr;
+    /* colonnes de la grille */
+    column-gap: 10px;
+    padding: 7px 0;
+    /* marge intérieure */
+    border-bottom: 1px solid #1d2733;
+    /* bordure du bas */
+  }
+
+  #memo-table td {
+    border: none;
+    padding: 1px 0;
+  }
+
+  #memo-table td:nth-child(3) {
+    grid-column: 2;
+  }
+
+  #memo-table td:nth-child(3):empty {
+    display: none;
+  }
+
+  #memo-notations {
+    columns: 1;
+  }
+}
+
+/* Barre de défilement discrète */
+#screen::-webkit-scrollbar {
+  width: 9px;
+}
+
+#screen::-webkit-scrollbar-thumb {
+  background: #26313f;
+  border-radius: 5px;
+}
+
+#screen::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ===== Refonte « salle de montage » ===== */
+:root {
+  --bg: #17151f;
+  --bg-terminal: #1e1b29;
+  --fg: #ece8f4;
+  --dim: #a29cb5;
+  --accent: #ffb000;
+  --green: #6fe0a8;
+  --cyan: #7fd4ff;
+  --yellow: #ffcf5c;
+  --red: #ff7a85;
+  --blue: #a9b8ff;
+  --ui: system-ui, "Segoe UI", sans-serif;
+  /* variable de couleur réutilisable avec var() */
+}
+
+#app {
+  padding: 12px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+#topbar {
+  font-family: var(--ui);
+  background: var(--bg-terminal);
+  border: 1px solid #383249;
+  border-top: 3px solid var(--accent);
+  border-radius: 10px;
+}
+
+#progress-track {
+  height: 14px;
+  border-radius: 3px;
+  background: #0f0d15;
+}
+
+#progress-bar {
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 10px, #c98700 10px 12px);
+}
+
+#timer {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+#screen {
+  background: var(--bg-terminal);
+  border: 1px solid #383249;
+  border-radius: 10px;
+  line-height: 1.55;
+}
+
+#hintbar {
+  font-family: var(--ui);
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+}
+
+#prompt,
+.c-prompt {
+  color: var(--accent);
+}
+
+#editor-window,
+#loginmodal-window,
+#pwdmodal-window {
+  background: var(--bg-terminal);
+  border-color: #4a4360;
+  border-radius: 12px;
+}
+
+button {
+  font-family: var(--ui);
+  border-radius: 6px;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#login-start,
+#pwd-ok,
+#editor-save {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #17151f;
+  font-weight: 600;
+}
+
+table code {
+  color: var(--cyan);
+}
+
+/* Cadre de mission */
+#panneau {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  overflow-y: auto;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--fg);
+  border-left: 1px solid #4446;
+}
+
+#app {
+  margin-right: 360px;
+}
+
+#panneau pre {
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 13px;
+}
+
+#panneau h2 {
+  font-size: 15px;
+}
+
+#panneau h3 {
+  font-size: 14px;
+  margin: 14px 0 6px;
+}
+
+.obj {
+  border: 1px solid #8886;
+  border-radius: 6px;
+  padding: 8px;
+  margin: 6px 0;
+  transition: background .3s, border-color .3s;
+}
+
+.obj.fait {
+  background: #16a34a33;
+  border-color: #22c55e;
+}
+
+.obj.fait::before {
+  content: "✓ ";
+  color: #22c55e;
+}
+
+.rappel {
+  border: 1px dashed #eab308;
+  border-radius: 6px;
+  padding: 0 10px 10px;
+  margin-top: 16px;
+}
+
+#charge {
+  position: fixed;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #111;
+  color: #fff;
+  border: 1px solid #22c55e;
+}
+
+#charge[hidden] {
+  display: none;
+}
+
+#charge i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid #22c55e44;
+  border-top-color: #22c55e;
+  animation: tourne .8s linear infinite;
+}
+
+@keyframes tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 800px) {
+  #panneau {
+    top: auto;
+    width: 100%;
+    height: 38vh;
+    border-top: 1px solid #4446;
+  }
+
+  #app {
+    margin-right: 0;
+    height: 62vh;
+  }
+}

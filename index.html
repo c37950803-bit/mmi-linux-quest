@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<!-- index.html : la page unique du jeu. Elle place les zones à l'écran et charge les styles puis les scripts. -->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MMI Linux Quest — Apprends Linux en jouant</title>
+  <meta name="description" content="Un jeu sérieux pour apprendre les commandes Linux dans un terminal virtuel — BUT MMI">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🐧</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- Barre d'état du jeu -->
+    <header id="topbar">
+      <div id="brand">🐧 MMI&nbsp;Linux&nbsp;Quest</div>
+      <div id="mission-info">
+        <span id="mission-label">Chargement…</span>
+        <div id="progress-track"><div id="progress-bar"></div></div>
+      </div>
+      <button id="memo-btn" type="button" aria-haspopup="dialog" aria-label="Mémo des commandes"
+              title="Mémo : les commandes Linux à utiliser dans le jeu">📋 <span>Commandes</span></button>
+      <button id="tree-btn" type="button" aria-haspopup="dialog" aria-label="Arborescence Linux"
+              title="Schéma de l'arborescence d'un système Linux">🌳 <span>Arborescence</span></button>
+      <div id="student-label" title="Étudiant de la session en cours"></div>
+      <div id="timer">⏱ 0:00</div>
+    </header>
+
+    <!-- Terminal -->
+    <main id="screen" aria-label="Terminal Linux virtuel">
+      <pre id="output"></pre>
+      <div id="input-line">
+        <span id="prompt">etudiant@serveur-mmi:~$&nbsp;</span>
+        <input id="cmdline" type="text" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false" aria-label="Ligne de commande">
+      </div>
+    </main>
+
+    <footer id="hintbar">
+      <span><b>aide</b> : commandes</span>
+      <span><b>mission</b> : consignes</span>
+      <span><b>indice</b> : coup de pouce</span>
+      <span><b>progression</b> : avancement</span>
+      <span><b>Tab</b> : complétion</span>
+      <span><b>↑↓</b> : historique</span>
+      <span id="hint-cert" role="button" tabindex="0"
+            title="Télécharger le certificat PDF — avant la fin du jeu, il portera la mention « Non terminé »">
+        📜 <b>certificat</b> : télécharger le PDF</span>
+      <span id="hint-export" role="button" tabindex="0">💾 <b>export</b> : sauvegarder</span>
+      <span id="hint-logout" role="button" tabindex="0"
+            title="Sauvegarde ta session et affiche l'écran d'identification pour l'étudiant suivant">
+        👤 <b>changer</b> d'étudiant</span>
+    </footer>
+
+  </div>
+
+  <!-- Éditeur nano simulé -->
+  <div id="editor" role="dialog" aria-label="Éditeur nano">
+    <div id="editor-window">
+      <div id="editor-title">GNU nano (simulé)</div>
+      <textarea id="editor-area" spellcheck="false"></textarea>
+      <div id="editor-buttons">
+        <button id="editor-save">^O Enregistrer</button>
+        <button id="editor-quit">^X Quitter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran d'identification (début de session) -->
+  <!-- Cadre de mission et voyant de chargement de Linux -->
+  <aside id="panneau" aria-live="polite"></aside>
+  <div id="charge" role="status" hidden><i></i><span>Chargement de Linux…</span></div>
+  <div id="loginmodal" role="dialog" aria-label="Identification de l'étudiant">
+    <div id="loginmodal-window">
+      <h2>🐧 MMI Linux Quest</h2>
+      <p>Identifie-toi pour démarrer <b>ta</b> session sur ce poste.<br>
+         Ta progression sera enregistrée à ton nom : plusieurs étudiants
+         peuvent jouer sur le même ordinateur.</p>
+      <label for="login-prenom">Prénom</label>
+      <input id="login-prenom" type="text" autocomplete="off" maxlength="40">
+      <label for="login-nom">Nom</label>
+      <input id="login-nom" type="text" autocomplete="off" maxlength="40">
+      <p id="login-error" role="alert"></p>
+      <p id="login-info" role="status"></p>
+      <div id="loginmodal-buttons">
+        <button id="login-start">▶ Démarrer la session</button>
+      </div>
+      <div id="login-sessions" hidden>
+        <p id="login-sessions-title">Parties déjà enregistrées sur ce poste — clique pour reprendre :</p>
+        <div id="login-list"></div>
+      </div>
+      <div id="login-import-row">
+        <button id="login-import" type="button"
+                title="Choisis un fichier exporté avec la commande export sur un autre poste">📥 Importer une sauvegarde</button>
+      </div>
+      <p id="login-cloud"></p>
+    </div>
+  </div>
+
+  <!-- Fichier choisi pour l'import d'une sauvegarde (commande import et écran d'identification) -->
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+
+  <!-- Fenêtre mot de passe (créer, ouvrir, supprimer un profil, recommencer) -->
+  <div id="pwdmodal" role="dialog" aria-modal="true" aria-labelledby="pwd-title">
+    <div id="pwdmodal-window">
+      <h2 id="pwd-title">🔒 Mot de passe</h2>
+      <p id="pwd-message"></p>
+      <label for="pwd-input">Mot de passe</label>
+      <input id="pwd-input" type="password" autocomplete="off" maxlength="60">
+      <div id="pwd-confirm-row">
+        <label for="pwd-confirm">Confirme le mot de passe</label>
+        <input id="pwd-confirm" type="password" autocomplete="off" maxlength="60">
+      </div>
+      <p id="pwd-error" role="alert"></p>
+      <div id="pwdmodal-buttons">
+        <button id="pwd-ok" type="button">Valider</button>
+        <button id="pwd-cancel" type="button">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mémo des commandes Linux (bouton « Commandes » de la barre du haut) -->
+  <div id="memomodal" role="dialog" aria-modal="true" aria-labelledby="memomodal-title">
+    <div id="memomodal-window">
+      <h2 id="memomodal-title">📋 Mémo des commandes Linux</h2>
+      <p class="memo-intro">Les commandes à utiliser dans les missions. À toi de trouver laquelle
+        convient à chaque objectif ! Pour le détail d'une commande : <b>man &lt;commande&gt;</b></p>
+      <div class="memo-scroll">
+        <table id="memo-table">
+          <thead>
+            <tr><th>Commande</th><th>Rôle</th><th>Options / formes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>pwd</code></td><td>afficher le dossier courant</td><td></td></tr>
+            <tr><td><code>ls</code></td><td>lister le contenu d'un dossier</td><td><code>-a</code> fichiers cachés, <code>-l</code> liste détaillée (droits)</td></tr>
+            <tr><td><code>cd</code></td><td>changer de dossier</td><td><code>cd dossier</code>, <code>cd ..</code> remonter, <code>cd</code> ou <code>cd ~</code> retour au dossier personnel</td></tr>
+            <tr><td><code>cat</code></td><td>afficher le contenu d'un fichier</td><td></td></tr>
+            <tr><td><code>mkdir</code></td><td>créer un dossier</td><td>plusieurs noms d'un coup, <code>-p</code> crée toute la profondeur</td></tr>
+            <tr><td><code>touch</code></td><td>créer un fichier vide</td><td></td></tr>
+            <tr><td><code>mv</code></td><td>déplacer ou renommer</td><td><code>mv source destination</code></td></tr>
+            <tr><td><code>cp</code></td><td>copier</td><td><code>cp source destination</code></td></tr>
+            <tr><td><code>rm</code></td><td>supprimer</td><td><code>-r</code> un dossier et tout son contenu</td></tr>
+            <tr><td><code>rmdir</code></td><td>supprimer un dossier vide</td><td></td></tr>
+            <tr><td><code>echo</code></td><td>afficher un texte</td><td>avec <code>&gt;</code> ou <code>&gt;&gt;</code> pour l'écrire dans un fichier</td></tr>
+            <tr><td><code>grep</code></td><td>chercher un texte dans le contenu des fichiers</td><td><code>-r</code> dans tout un dossier, <code>-i</code> sans tenir compte des majuscules</td></tr>
+            <tr><td><code>chmod</code></td><td>modifier les droits d'un fichier</td><td><code>+x</code> rendre exécutable, notation à 3 chiffres (ex. <code>644</code>)</td></tr>
+            <tr><td><code>sudo</code></td><td>exécuter une commande en administrateur</td><td><code>sudo commande</code></td></tr>
+            <tr><td><code>apt</code></td><td>installer des logiciels (gestionnaire de paquets)</td><td><code>update</code>, <code>install paquet</code></td></tr>
+            <tr><td><code>systemctl</code></td><td>piloter un service</td><td><code>start</code>, <code>stop</code>, <code>status</code> + nom du service</td></tr>
+            <tr><td><code>curl</code></td><td>interroger une adresse web</td><td><code>localhost</code>, <code>localhost/page.html</code></td></tr>
+            <tr><td><code>nano</code></td><td>éditer un fichier</td><td>Ctrl+O enregistrer, Ctrl+X quitter</td></tr>
+            <tr><td><code>head</code></td><td>afficher les premières lignes</td><td><code>-n nombre</code></td></tr>
+            <tr><td><code>tail</code></td><td>afficher les dernières lignes</td><td><code>-n nombre</code></td></tr>
+            <tr><td><code>wc</code></td><td>compter lignes, mots et caractères</td><td><code>-l</code> les lignes seulement</td></tr>
+            <tr><td><code>find</code></td><td>chercher des fichiers par leur nom</td><td><code>find dossier -name "motif"</code></td></tr>
+            <tr><td><code>sort</code></td><td>trier des lignes</td><td><code>-n</code> nombres, <code>-r</code> inverse</td></tr>
+            <tr><td><code>uniq</code></td><td>retirer les doublons voisins</td><td><code>-c</code> compter</td></tr>
+            <tr><td><code>cut</code></td><td>extraire une colonne</td><td><code>-d, -f2</code></td></tr>
+            <tr><td><code>tee</code></td><td>afficher et enregistrer</td><td><code>| tee fichier</code></td></tr>
+            <tr><td><code>nl</code></td><td>numéroter les lignes</td><td><code>nl fichier</code></td></tr>
+            <tr><td><code>basename</code></td><td>nom sans le chemin</td><td><code>basename chemin .ext</code></td></tr>
+            <tr><td><code>diff</code></td><td>comparer deux fichiers</td><td><code>diff ancien nouveau</code></td></tr>
+            <tr><td><code>du</code></td><td>mesurer la taille</td><td><code>du -b fichier</code></td></tr>
+            <tr><td><code>stat</code></td><td>infos d’un fichier</td><td><code>stat fichier</code></td></tr>
+            <tr><td><code>awk</code></td><td>filtrer des colonnes</td><td><code>awk -F';' '{print $1}' f</code></td></tr>
+            <tr><td><code>xargs</code></td><td>liste vers arguments</td><td><code>| xargs rm</code></td></tr>
+            <tr><td><code>shuf</code></td><td>mélanger des lignes</td><td><code>shuf -n 3 fichier</code></td></tr>
+            <tr><td><code>tr</code></td><td>remplacer des caractères</td><td>après un <code>|</code></td></tr>
+            <tr><td><code>rev</code></td><td>écrire à l’envers</td><td></td></tr>
+            <tr><td><code>cal</code></td><td>afficher un calendrier</td><td><code>cal mois année</code></td></tr>
+            <tr><td><code>ps</code></td><td>lister les processus</td><td></td></tr>
+            <tr><td><code>kill</code></td><td>arrêter un processus</td><td><code>kill PID</code>, <code>-9</code> forcer</td></tr>
+            <tr><td><code>reponse</code></td><td>répondre à un objectif</td><td><code>reponse 2 42</code></td></tr>
+            <tr><td><code>tree</code></td><td>afficher l’arborescence</td><td></td></tr>
+            <tr><td><code>whoami</code></td><td>afficher ton nom d’utilisateur</td><td></td></tr>
+            <tr><td><code>hostname</code></td><td>afficher le nom de la machine</td><td></td></tr>
+            <tr><td><code>date</code></td><td>afficher la date</td><td></td></tr>
+            <tr><td><code>history</code></td><td>revoir les commandes tapées</td><td></td></tr>
+            <tr><td><code>man</code></td><td>lire le manuel d’une commande</td><td><code>man commande</code></td></tr>
+          <tr><td><code>|</code></td><td>relier des commandes</td><td><code>man tube</code></td></tr>
+          </tbody>
+        </table>
+        <h3>Notations utiles</h3>
+        <ul id="memo-notations">
+          <li><code>./script.sh</code> exécuter un script du dossier courant</li>
+          <li><code>&gt;</code> écrire dans un fichier (écrase son contenu)</li>
+          <li><code>&gt;&gt;</code> ajouter à la fin d'un fichier</li>
+          <li><code>|</code> envoyer le résultat d'une commande à la suivante</li>
+          <li><code>*</code> joker dans un motif (ex. <code>"*.txt"</code>)</li>
+          <li><code>?</code> exactement un caractère ; <code>[abc]</code>, <code>[0-9]</code> un caractère au choix ; <code>[!a]</code> tout sauf a</li>
+          <li><code>~</code> ton dossier personnel, <code>..</code> le dossier parent</li>
+        </ul>
+      </div>
+      <div id="memomodal-buttons">
+        <button id="memo-close" type="button">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arborescence Linux (bouton « Arborescence » de la barre du haut) -->
+  <div id="treemodal" role="dialog" aria-modal="true" aria-labelledby="treemodal-title">
+    <div id="treemodal-window">
+      <h2 id="treemodal-title">🌳 Arborescence Linux</h2>
+      <div class="tree-figure">
+        <img src="assets/arborescence_linux.svg" width="1184" height="880" loading="lazy" draggable="false"
+             alt="Arborescence Linux, exemple avec l'utilisateur etudiant et Apache installé. Sous la racine / :
+             /bin commandes essentielles, /boot fichiers de démarrage, /dev périphériques, /etc configuration du système,
+             /home dossiers des utilisateurs, /lib bibliothèques essentielles, /media supports amovibles, /mnt points de montage,
+             /opt logiciels optionnels, /proc informations sur les processus, /root dossier personnel de root,
+             /run données temporaires du système, /sbin commandes d'administration, /srv données des services,
+             /tmp fichiers temporaires, /usr applications et ressources partagées, /var données variables.
+             /home/etudiant est le dossier personnel de l'utilisateur etudiant (Documents, Images, Téléchargements).
+             Le site web d'Apache se trouve dans /var/www/html (fichier index.html) : les fichiers placés ici sont servis par le serveur web.">
+      </div>
+      <div id="treemodal-buttons">
+        <p class="tree-open"><a href="assets/arborescence_linux.svg" target="_blank" rel="noopener">Ouvrir le schéma en grand</a></p>
+        <button id="tree-close" type="button">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up du certificat de fin de jeu -->
+  <div id="certmodal" role="dialog" aria-label="Certificat de réussite">
+    <div id="certmodal-window">
+      <h2 id="certmodal-title">🏆 Certificat de réussite</h2>
+      <p id="certmodal-desc"></p>
+      <p id="cert-identity"></p>
+      <p id="cert-error" role="alert"></p>
+      <div id="certmodal-buttons">
+        <button id="cert-generate">📜 Télécharger le certificat PDF</button>
+        <button id="cert-cancel">Plus tard</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vendor/jspdf.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/certificate.js"></script>
+  <script src="js/vfs.js"></script>
+  <script src="js/missions.js"></script>
+  <script src="js/commands.js"></script>
+  <script src="js/nouvelles-commandes.js"></script>
+  <script src="js/commandes-avancees.js"></script>
+  <script src="js/manuels.js"></script>
+  <script src="js/jokers.js"></script>
+  <script src="js/epreuves.js"></script>
+  <script src="js/suivi.js"></script>
+  <script src="js/man.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/panneau.js"></script>
+  <!-- Émulateur, image Linux (data.js), puis le pont : l'ordre compte -->
+  <script src="lib/libv86.js"></script>
+  <script src="lib/data.js"></script>
+  <script src="js/linux.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/terminal.js"></script>
+</body>
+</html>

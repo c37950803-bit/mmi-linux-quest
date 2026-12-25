@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stratégie de migration — MMI Linux Quest</title>
+<style>
+:root {
+    --bg: #0c1117;
+    --panel: #10161d;
+    --panel2: #141c25;
+    --fg: #d8e1ea;
+    --dim: #8b99a8;
+    --green: #57d364;
+    --accent: #7b5cff;
+    --warn: #ffb454;
+    --red: #ff5c6c;
+    --line: #22303d
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 85% -10%, rgba(123, 92, 255, .18), transparent 60%), radial-gradient(900px 500px at -10% 10%, rgba(87, 211, 100, .10), transparent 55%), var(--bg);
+    color: var(--fg);
+    font: 15px/1.55 "Consolas", "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+    padding: 28px 18px 60px
+}
+
+.wrap {
+    max-width: 1180px;
+    margin: 0 auto
+}
+
+.hero {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px 26px;
+    background: linear-gradient(135deg, rgba(123, 92, 255, .14), rgba(16, 22, 29, .92) 45%, rgba(87, 211, 100, .08));
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .35)
+}
+
+.kicker {
+    color: var(--green);
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin: 0 0 8px
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #fff, var(--fg) 45%, var(--green));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent
+}
+
+.sub {
+    margin: 0;
+    color: var(--dim);
+    max-width: 900px
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px
+}
+
+.tag {
+    border: 1px solid var(--line);
+    background: rgba(12, 17, 23, .6);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12.5px;
+    color: var(--fg)
+}
+
+.tag b {
+    color: var(--green);
+    font-weight: 600
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin: 18px 0 26px
+}
+
+.stat {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: linear-gradient(180deg, var(--panel2), var(--panel))
+}
+
+.stat .n {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1
+}
+
+.stat .l {
+    font-size: 12px;
+    color: var(--dim);
+    margin-top: 4px
+}
+
+.stat.g .n {
+    color: var(--green)
+}
+
+.stat.v .n {
+    color: #a996ff
+}
+
+.stat.r .n {
+    color: var(--red)
+}
+
+.stat.w .n {
+    color: var(--warn)
+}
+
+h2 {
+    font-size: 19px;
+    margin: 34px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+h2:before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--green))
+}
+
+.panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(16, 22, 29, .86);
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .22)
+}
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px
+}
+
+.theme {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    background: linear-gradient(180deg, rgba(20, 28, 37, .9), rgba(16, 22, 29, .9))
+}
+
+.theme h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #fff
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px
+}
+
+.chip {
+    font-size: 12.5px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(12, 17, 23, .7);
+    white-space: nowrap
+}
+
+.chip.ok {
+    border-color: rgba(87, 211, 100, .45);
+    color: #b9f3c1
+}
+
+.chip.ok b {
+    color: var(--green)
+}
+
+.chip.warn {
+    border-color: rgba(255, 180, 84, .55);
+    color: #ffe0b5
+}
+
+.chip.warn b {
+    color: var(--warn)
+}
+
+.chip.ko {
+    border-color: rgba(255, 92, 108, .55);
+    background: rgba(255, 92, 108, .08);
+    color: #ffc2c9
+}
+
+.chip.ko b {
+    color: var(--red)
+}
+
+.alert {
+    border: 1px solid rgba(255, 180, 84, .4);
+    background: linear-gradient(90deg, rgba(255, 180, 84, .10), rgba(16, 22, 29, .6));
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin: 12px 0;
+    font-size: 13.5px
+}
+
+.alert b {
+    color: var(--warn)
+}
+
+code {
+    background: rgba(123, 92, 255, .14);
+    border: 1px solid rgba(123, 92, 255, .25);
+    padding: 1px 6px;
+    border-radius: 6px;
+    color: #d9d0ff
+}
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px
+}
+
+input[type=search],
+select {
+    background: #0b1016;
+    border: 1px solid var(--line);
+    color: var(--fg);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font: inherit;
+    font-size: 13.5px;
+    outline: none
+}
+
+input[type=search] {
+    flex: 1;
+    min-width: 220px
+}
+
+input[type=search]:focus,
+select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(123, 92, 255, .18)
+}
+
+.count {
+    color: var(--dim);
+    font-size: 12.5px;
+    margin-left: auto
+}
+
+.tablewrap {
+    max-height: 620px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #0b1016
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px
+}
+
+thead th {
+    position: sticky;
+    top: 0;
+    background: #121a23;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--dim);
+    font-weight: 600;
+    white-space: nowrap;
+    z-index: 2
+}
+
+tbody td {
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(34, 48, 61, .6);
+    vertical-align: top
+}
+
+tbody tr:hover {
+    background: rgba(123, 92, 255, .07)
+}
+
+.cmd {
+    color: #fff;
+    font-weight: 600
+}
+
+.b {
+    display: inline-block;
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    white-space: nowrap
+}
+
+.b.app {
+    color: #9fe3ff;
+    border-color: rgba(56, 189, 248, .35);
+    background: rgba(56, 189, 248, .08)
+}
+
+.b.bin {
+    color: #d9d0ff;
+    border-color: rgba(123, 92, 255, .4);
+    background: rgba(123, 92, 255, .12)
+}
+
+.b.shell {
+    color: #ffe0b5;
+    border-color: rgba(255, 180, 84, .4);
+    background: rgba(255, 180, 84, .09)
+}
+
+.b.ok {
+    color: #b9f3c1;
+    border-color: rgba(87, 211, 100, .45);
+    background: rgba(87, 211, 100, .08)
+}
+
+.b.ko {
+    color: #ffc2c9;
+    border-color: rgba(255, 92, 108, .45);
+    background: rgba(255, 92, 108, .09)
+}
+
+.b.cal {
+    color: var(--dim)
+}
+
+.note {
+    color: var(--dim);
+    font-size: 12px
+}
+
+.foot {
+    margin-top: 26px;
+    color: var(--dim);
+    font-size: 12.5px;
+    line-height: 1.7
+}
+
+.foot b {
+    color: var(--fg)
+}
+
+@media(max-width:700px) {
+    .note-col {
+        display: none
+    }
+
+    .count {
+        margin-left: 0
+    }
+}
+
+h1 {
+    font-size: 30px
+}
+
+.lead {
+    font-size: 15px;
+    color: var(--fg);
+    max-width: 960px;
+    margin: 0
+}
+
+.grid2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px
+}
+
+.card {
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: linear-gradient(180deg, rgba(20, 28, 37, .9), rgba(16, 22, 29, .9));
+    padding: 15px 16px
+}
+
+.card h3 {
+    margin: 0 0 7px;
+    font-size: 14px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.card h3 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: rgba(123, 92, 255, .18);
+    border: 1px solid rgba(123, 92, 255, .4);
+    color: #c9bcff;
+    font-size: 12px
+}
+
+.card p {
+    margin: 0;
+    color: var(--dim);
+    font-size: 13px
+}
+
+.svgwrap {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #0e141c, #0b1016);
+    padding: 14px;
+    overflow: auto
+}
+
+.svgwrap svg {
+    width: 100%;
+    height: auto;
+    min-width: 820px;
+    display: block
+}
+
+.cap {
+    color: var(--dim);
+    font-size: 12.5px;
+    margin: 10px 2px 0
+}
+
+table.matrix td:first-child {
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap
+}
+
+table.dec td:first-child {
+    white-space: nowrap;
+    color: #fff;
+    font-weight: 600
+}
+
+table.dec td {
+    font-size: 12.5px
+}
+
+table.dec code {
+    font-size: 12px;
+    white-space: normal;
+    word-break: break-word
+}
+
+.st-ok {
+    color: #b9f3c1
+}
+
+.st-ad {
+    color: #ffe0b5
+}
+
+.b.apt {
+    color: #ffe0b5;
+    border-color: rgba(255, 180, 84, .45);
+    background: rgba(255, 180, 84, .09)
+}
+
+.mcard {
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: linear-gradient(180deg, rgba(20, 28, 37, .92), rgba(16, 22, 29, .92));
+    padding: 15px 16px;
+    margin: 12px 0
+}
+
+.mcard h3 {
+    margin: 0 0 4px;
+    font-size: 14.5px;
+    color: #fff
+}
+
+.mcard .why {
+    color: var(--dim);
+    font-size: 12.5px;
+    margin: 0 0 10px
+}
+
+.ba {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px
+}
+
+.ba>div {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 11px;
+    background: rgba(11, 16, 22, .7)
+}
+
+.ba .lbl {
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 4px
+}
+
+.ba .old {
+    color: #ffc2c9;
+    font-size: 12.5px
+}
+
+.ba .new {
+    color: #b9f3c1;
+    font-size: 12.5px
+}
+
+.ba code {
+    font-size: 12px
+}
+
+ul.tight {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: var(--dim);
+    font-size: 13px
+}
+
+ul.tight li {
+    margin: 4px 0
+}
+
+ul.tight b {
+    color: var(--fg)
+}
+
+.road {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px
+}
+
+.lot {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    background: linear-gradient(180deg, rgba(20, 28, 37, .9), rgba(16, 22, 29, .9));
+    position: relative
+}
+
+.lot .k {
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: .1em;
+    text-transform: uppercase
+}
+
+.lot .t {
+    font-size: 13.5px;
+    color: #fff;
+    font-weight: 600;
+    margin: 3px 0 5px
+}
+
+.lot .d {
+    font-size: 12px;
+    color: var(--dim)
+}
+
+.dots {
+    display: flex;
+    gap: 3px;
+    margin-top: 8px
+}
+
+.dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #263340
+}
+
+.dots i.on {
+    background: var(--green);
+    box-shadow: 0 0 6px rgba(87, 211, 100, .6)
+}
+
+.print-note {
+    font-size: 12px;
+    color: var(--dim);
+    margin-top: 8px
+}
+
+@media(max-width:760px) {
+    .ba {
+        grid-template-columns: 1fr
+    }
+}
+
+@media print {
+    body {
+        background: #fff;
+        color: #111
+    }
+
+    .hero,
+    .panel,
+    .card,
+    .mcard,
+    .svgwrap,
+    .tablewrap {
+        box-shadow: none
+    }
+}
+</style></head><body><div class="wrap">
+<header class="hero">
+<p class="kicker">Lot 0 → Lot 6 · Dossier de stratégie · MMI Linux Quest</p>
+<h1>Respecter le cahier des charges avec le vrai Linux</h1>
+<p class="lead">L'image Linux réelle est analysée et ne change pas : <b>aucun fichier n'est ajouté à <code>data.js</code></b>. La stratégie adapte le moteur, les commandes du navigateur et les missions pour tenir les 6 règles non négociables du cahier des charges.</p>
+<div class="tags">
+<span class="tag">Image : <b>inchangée</b></span>
+<span class="tag">Missions : <b>53 numéros, même ordre</b></span>
+<span class="tag">Charte : <b>identique + effets CSS</b></span>
+<span class="tag">Sauvegardes : <b>mêmes clés, ajouts seulement</b></span>
+<span class="tag">Shell : <b>etudiant</b>, jamais root</span>
+<span class="tag">Réseau : <b>aucun</b>, 100 % hors ligne</span>
+</div>
+</header>
+
+<div class="stats">
+<div class="stat g"><div class="n">53</div><div class="l">numéros de missions conservés</div></div>
+<div class="stat w"><div class="n">26</div><div class="l">missions adaptées (contenu ou commande)</div></div>
+<div class="stat"><div class="n">27</div><div class="l">missions dont les commandes restent identiques</div></div>
+<div class="stat r"><div class="n">2</div><div class="l">commandes absentes : rev, shuf</div></div>
+<div class="stat w"><div class="n">1</div><div class="l">option absente : tar -z</div></div>
+<div class="stat v"><div class="n">0</div><div class="l">commande du jeu en conflit avec Linux</div></div>
+</div>
+
+<h2>Principes directeurs</h2>
+<div class="panel"><div class="grid2">
+<div class="card"><h3><span class="num">1</span>L'image reste intacte</h3><p>Aucun paquet, aucun binaire, aucune modification de l'image. Buildroot 2020.05 et BusyBox v1.31.1 sont utilisés tels quels. Ce qui manque est contourné par une commande réelle équivalente ou par une réécriture de mission.</p></div>
+<div class="card"><h3><span class="num">2</span>Le moteur reste le chef d'orchestre</h3><p>La progression, les sessions, le chronomètre, le certificat et la sauvegarde restent dans le moteur actuel. Seul le faux Linux disparaît derrière v86. Difficulté du chantier : 4/5.</p></div>
+<div class="card"><h3><span class="num">3</span>Linux exécute, la page pilote</h3><p>Les commandes Linux partent par la liaison série vers la VM. Les commandes du jeu (<code>aide</code>, <code>lecon</code>, <code>editer</code>, <code>apercu</code>…) restent traitées par la page. Le filtre choisit la route.</p></div>
+<div class="card"><h3><span class="num">4</span>Aucun nom du jeu n'existe sous Linux</h3><p>Vérifié avec <code>command -v</code> dans la VM : <code>aide</code>, <code>mission</code>, <code>indice</code>, <code>lecon</code>, <code>editer</code>, <code>apercu</code>, <code>reponse</code>, <code>sauvegarder</code>, <code>restaurer</code>, <code>recommencer</code>, <code>quitter</code>, <code>progression</code>, <code>certificat</code>, <code>eastereeg</code> n'existent pas dans le PATH (ni dans BusyBox). Zéro conflit.</p></div>
+<div class="card"><h3><span class="num">5</span>On vérifie l'état final</h3><p>Un objectif est validé par l'état réel de Linux (fichier, contenu, droits, processus) lu par un second canal invisible. La ligne tapée n'est contrôlée que si la commande est elle-même l'objectif.</p></div>
+<div class="card"><h3><span class="num">6</span>Pédagogie et compatibilité conservées</h3><p>Trois indices progressifs, jamais la réponse. Toute commande nouvelle est d'abord expliquée par <code>lecon</code>. Les clés localStorage, le format des sauvegardes et les mots de passe ne changent pas ; seuls des ajouts sont permis.</p></div>
+</div></div>
+
+<h2>Architecture cible</h2>
+<div class="svgwrap">
+<svg viewBox="0 0 1040 500" role="img" aria-labelledby="archTitle archDesc" xmlns="http://www.w3.org/2000/svg">
+  <title id="archTitle">Architecture de la migration</title>
+  <desc id="archDesc">La page web garde l'interface et le moteur de jeu. Le filtre envoie les commandes du jeu à la page et les commandes Linux à la VM par la liaison série. Un second canal vérifie l'état réel de Linux.</desc>
+  <defs>
+    <marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b5cff"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57d364"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffb454"/></marker>
+    <linearGradient id="gbox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18222d"/><stop offset="1" stop-color="#10161d"/></linearGradient>
+    <linearGradient id="gaccent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1735"/><stop offset="1" stop-color="#10161d"/></linearGradient>
+    <style>
+.bx {
+    fill: url(#gbox);
+    stroke: #2a3a4a;
+    stroke-width: 1.4
+}
+
+.bxv {
+    fill: url(#gaccent);
+    stroke: #7b5cff;
+    stroke-width: 1.4
+}
+
+.bxg {
+    fill: #101c17;
+    stroke: #3f8050;
+    stroke-width: 1.4
+}
+
+.ttl {
+    fill: #ffffff;
+    font: 600 14px Consolas, monospace
+}
+
+.sub {
+    fill: #8b99a8;
+    font: 12px Consolas, monospace
+}
+
+.lbl {
+    fill: #a9b7c6;
+    font: 11px Consolas, monospace
+}
+
+.tag {
+    fill: #57d364;
+    font: 600 11px Consolas, monospace;
+    letter-spacing: .08em
+}
+
+.wire {
+    fill: none;
+    stroke: #7b5cff;
+    stroke-width: 1.8;
+    marker-end: url(#av)
+}
+
+.wireg {
+    fill: none;
+    stroke: #57d364;
+    stroke-width: 1.8;
+    marker-end: url(#ag)
+}
+
+.wirea {
+    fill: none;
+    stroke: #ffb454;
+    stroke-width: 1.8;
+    marker-end: url(#aa)
+}
+
+.wire2 {
+    fill: none;
+    stroke: #57d364;
+    stroke-width: 1.8;
+    marker-end: url(#ag);
+    marker-start: url(#ag)
+}
+
+.wirev {
+    fill: none;
+    stroke: #7b5cff;
+    stroke-width: 1.8;
+    marker-end: url(#av);
+    marker-start: url(#av)
+}
+</style>
+  </defs>
+  <!-- 1 interface -->
+  <rect class="bxv" x="24" y="22" width="992" height="64" rx="12"/>
+  <text class="tag" x="44" y="43">INTERFACE ACTUELLE — CHARTE INCHANGÉE</text>
+  <text class="ttl" x="44" y="63">Terminal, #output, saisie, mémo, arborescence, barre d'aide</text>
+  <text class="sub" x="44" y="79">xterm.js pour l'affichage · copier-coller, Tab, flèches et Ctrl+L conservés</text>
+  <!-- 2 filtre -->
+  <rect class="bx" x="24" y="136" width="300" height="88" rx="12"/>
+  <text class="tag" x="42" y="157">LOT 2 — CÔTÉ PAGE</text>
+  <text class="ttl" x="42" y="176">Filtre de commandes</text>
+  <text class="sub" x="42" y="194">Lit la ligne saisie.</text>
+  <text class="sub" x="42" y="211">Noms du jeu sans conflit Linux (command -v).</text>
+  <!-- 3 serial -->
+  <rect class="bx" x="372" y="136" width="280" height="88" rx="12"/>
+  <text class="tag" x="390" y="157">LOT 1 — LIAISON SÉRIE</text>
+  <text class="ttl" x="390" y="176">Liaison serial0</text>
+  <text class="sub" x="390" y="194">Envoie la ligne à Linux.</text>
+  <text class="sub" x="390" y="211">Reçoit sortie, code retour, dossier courant.</text>
+  <!-- 4 vm -->
+  <rect class="bxg" x="700" y="112" width="316" height="164" rx="12"/>
+  <text class="tag" x="718" y="133">VRAI LINUX — 100 % LOCAL</text>
+  <text class="ttl" x="718" y="153">VM v86 (image inchangée)</text>
+  <text class="sub" x="718" y="172">Buildroot 2020.05 · Linux 5.6.15 i686</text>
+  <text class="sub" x="718" y="189">BusyBox v1.31.1 · shell ash</text>
+  <text class="sub" x="718" y="206">Utilisateur etudiant (uid 1000), jamais root</text>
+  <text class="sub" x="718" y="226">Commandes Linux réelles : ls, cat, grep, find,</text>
+  <text class="sub" x="718" y="242">sort, chmod, ps, kill, awk, xargs…</text>
+  <text class="sub" x="718" y="261">Aucun ajout dans data.js</text>
+  <!-- 5 commandes navigateur -->
+  <rect class="bx" x="24" y="286" width="300" height="112" rx="12"/>
+  <text class="tag" x="42" y="307">CÔTÉ PAGE — SANS NOM LINUX</text>
+  <text class="ttl" x="42" y="326">Commandes du navigateur</text>
+  <text class="sub" x="42" y="345">aide · mission · indice · lecon · editer</text>
+  <text class="sub" x="42" y="362">apercu · reponse · progression · certificat</text>
+  <text class="sub" x="42" y="379">sauvegarder · restaurer · recommencer</text>
+  <!-- 6 moteur -->
+  <rect class="bx" x="372" y="286" width="280" height="112" rx="12"/>
+  <text class="tag" x="390" y="307">LOT 3 — CHEF D'ORCHESTRE</text>
+  <text class="ttl" x="390" y="326">Moteur de jeu actuel</text>
+  <text class="sub" x="390" y="345">53 missions, objectifs en direct,</text>
+  <text class="sub" x="390" y="362">sessions, chronomètre, certificat.</text>
+  <text class="sub" x="390" y="379">Vérifie l'état final, pas la ligne tapée.</text>
+  <!-- 7 canal 2 -->
+  <rect class="bx" x="700" y="316" width="316" height="82" rx="12"/>
+  <text class="tag" x="718" y="337">LOT 3 — INVISIBLE POUR L'ÉLÈVE</text>
+  <text class="ttl" x="718" y="356">Canal 2 de vérification</text>
+  <text class="sub" x="718" y="374">Lit l'état réel : fichiers, contenus, droits, processus.</text>
+  <!-- 8 localStorage -->
+  <rect class="bx" x="372" y="428" width="644" height="50" rx="11"/>
+  <text class="ttl" x="390" y="450">localStorage — mêmes clés, même format (ajouts seulement)</text>
+  <text class="sub" x="390" y="467">Sauvegarde et reprise : anciennes parties chargées, mission 14 conservée.</text>
+  <!-- wires -->
+  <path class="wire" d="M 300 86 V 108 H 174 V 131"/>
+  <text class="lbl" x="306" y="104">ligne saisie</text>
+  <path class="wire" d="M 324 180 H 367"/>
+  <text class="lbl" x="329" y="172">commande Linux</text>
+  <path class="wireg" d="M 652 170 H 695"/>
+  <text class="lbl" x="656" y="162">ligne</text>
+  <path class="wireg" d="M 696 198 H 653"/>
+  <text class="lbl" x="656" y="214">sortie ANSI</text>
+  <path class="wirea" d="M 174 224 V 242 H 512 V 282"/>
+  <text class="lbl" x="346" y="256">objectif validé / reponse</text>
+  <path class="wirea" d="M 116 224 V 281"/>
+  <text class="lbl" x="122" y="254">commande du jeu</text>
+  <path class="wire2" d="M 560 398 V 424"/>
+  <path class="wire2" d="M 652 356 H 695"/>
+  <text class="lbl" x="654" y="348">état réel</text>
+  <path class="wireg" d="M 880 316 V 282"/>
+  <text class="lbl" x="886" y="300">lecture</text>
+</svg>
+
+<p class="cap">Schéma 1 — La page garde l'interface et le moteur. Le filtre envoie chaque ligne vers le navigateur ou vers Linux. Le canal 2 lit l'état réel sans passer par le terminal de l'élève.</p>
+</div>
+
+<h2>Commandes problématiques : constat réel et adaptation</h2>
+<div class="panel">
+<p class="sub" style="margin-bottom:12px">Chaque constat vient de la VM, pas d'une documentation. Chaque remplacement a été exécuté dans le shell de l'image. Règle : on garde la même compétence pédagogique, on change seulement la commande ou l'énoncé.</p>
+<div class="tablewrap" style="max-height:none">
+<table class="dec">
+<thead><tr><th>Point</th><th>Constat testé dans la VM</th><th>Missions</th><th>Adaptation retenue (testée)</th></tr></thead>
+<tbody>
+<tr><td>rev</td><td>« rev: applet not found » (BusyBox v1.31.1).</td><td>25 à 29, 30 à 37</td><td><code>awk '{for(i=length($0);i>0;i--) printf substr($0,i,1); print ""}'</code> inverse chaque ligne, comme <code>rev</code>. La <code>lecon awk</code> donne la recette à recopier ; le manuel explique la boucle. Variante sans awk : remplacer l'étape par <code>tr</code> ou <code>cut</code> (même thème « transformer du texte »).</td></tr>
+<tr><td>shuf</td><td>« shuf: applet not found » (BusyBox v1.31.1).</td><td>53</td><td>Tirage au sort : <code>awk 'BEGIN{srand()} {print rand()"|"$0}' noms.txt | sort -n | head -3 | cut -d"|" -f2-</code>. Même résultat que <code>shuf -n 3</code>. Variante plus simple : <code>head -3</code> (choix fixe) ou <code>sort</code>.</td></tr>
+<tr><td>tar -z</td><td>« tar: invalid option -- z ». L'applet tar de BusyBox n'a pas gzip.</td><td>9 et 50</td><td>Lister : <code>zcat outil.tar.gz | tar -t</code>. Extraire : <code>gzip -dc outil.tar.gz | tar -x</code> (ajouter <code>-C dossier</code> si besoin). Option encore plus simple : fournir <code>outil.tar</code> non compressé et garder <code>tar -tf</code> / <code>tar -xf</code>.</td></tr>
+<tr><td>cal</td><td>Absente. <code>date -d 2027-03-05 +%u</code> répond 5 (vendredi).</td><td>38, 48, 51</td><td>Déjà prévu au cahier : <code>date -d</code> + <code>reponse &lt;n°&gt; &lt;jour&gt;</code> pour les objectifs de jour, <code>cut</code> et <code>sort -n</code> conservés.</td></tr>
+<tr><td>tree</td><td>Absente.</td><td>50</td><td><code>find &lt;dossier&gt; &gt; res&lt;n&gt;.txt</code> : arborescence complète en une liste. Même compétence : parcourir une arborescence.</td></tr>
+<tr><td>du -b, stat</td><td><code>du</code> existe sans <code>-b</code> ; <code>stat</code> absente.</td><td>52</td><td><code>wc -c r&lt;n&gt;/*</code> pour le fichier le plus lourd, <code>ls -l</code> pour les droits. Déjà prévu au cahier.</td></tr>
+<tr><td>curl</td><td>Présente dans /usr/bin, mais retirée des missions par le cahier.</td><td>10, 11, 51</td><td>Remplacée par <code>cat ~/serveur.log</code> (et <code>&gt; res&lt;n&gt;.txt</code> à l'examen) et <code>apercu ~/site/index.html</code>. Interdire <code>curl</code> dans les consignes.</td></tr>
+<tr><td>man, nano</td><td>Absentes.</td><td>Toutes les consignes</td><td><code>lecon &lt;commande&gt;</code> remplace <code>man</code> ; <code>editer &lt;fichier&gt;</code> remplace <code>nano</code>. Ce sont des commandes du navigateur, sans conflit Linux.</td></tr>
+<tr><td>sudo, apt, systemctl, service, Apache</td><td>Absentes. L'étudiant est <code>etudiant</code>, jamais root.</td><td>9, 10, 18, 39 à 41, 50, 51</td><td>Récit SAÉ 105 réécrit : <code>installer.sh</code> crée <code>~/outils/serveur.sh</code> ; <code>~/outils/serveur.sh &amp;</code> démarre le programme d'entraînement ; <code>ps</code> puis <code>kill</code> le pilotent ; <code>validation.sh</code> contrôle les pages et le programme. Vérifié : <code>chmod +x</code>, <code>./script</code>, <code>&amp;</code>, <code>ps</code>, <code>kill -9</code> fonctionnent.</td></tr>
+<tr><td>history</td><td>Intégrée au shell ash (présente).</td><td>51</td><td>Retirée des missions comme prévu. Remplacée par <code>ls -l &gt; res&lt;n&gt;.txt</code>.</td></tr>
+</tbody></table></div>
+<div class="alert"><b>Pourquoi ces choix respectent le cahier :</b> aucune commande interdite n'est enseignée, aucune commande absente n'est demandée, chaque nouvelle commande est vue en <code>lecon</code> avant d'être exigée, et les objectifs gardent le même niveau (1 à 5). Le texte des missions est réécrit, jamais la numérotation.</div>
+</div>
+
+<h2>Missions adaptées en détail (1/2)</h2>
+<p class="sub" style="margin-bottom:4px">Pour chaque mission : ce qui posait problème, puis le nouvel énoncé et la nouvelle vérification. Les numéros et l'ordre ne changent pas.</p>
+
+<div class="mcard">
+<h3>Mission 9 — Installer un outil</h3>
+<p class="why">Blocage : <code>sudo</code>, <code>apt</code>, Apache et <code>tar -z</code> n'existent pas. Le récit Apache disparaît.</p>
+<div class="ba">
+<div><div class="lbl">Avant (faux Linux)</div><div class="old"><code>sudo apt update</code><br><code>sudo apt install apache2</code></div></div>
+<div><div class="lbl">Après (vrai Linux, testé)</div><div class="new"><code>zcat outil.tar.gz | tar -t</code><br><code>gzip -dc outil.tar.gz | tar -x</code><br><code>chmod +x outil/installer.sh</code><br><code>./outil/installer.sh</code></div></div>
+</div>
+<ul class="tight"><li><b>Énoncé :</b> l'élève reçoit <code>~/telechargements/outil.tar.gz</code>. Il regarde l'archive, l'extrait, rend l'installateur exécutable et le lance. Le script crée <code>~/outils/serveur.sh</code> (programme d'entraînement, pas un vrai serveur web).</li><li><b>Vérification :</b> <code>~/outils/serveur.sh</code> existe et la commande d'extraction a été utilisée (ou l'archive extraite est présente).</li><li><b>Leçon :</b> <code>lecon tar</code> et <code>lecon tube</code> expliquent <code>zcat | tar</code> et <code>gzip -dc | tar</code>.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 10 — Démarrer le serveur</h3>
+<p class="why">Blocage : <code>systemctl</code>, <code>service</code>, <code>sudo</code> et <code>curl</code> sont retirés. Le programme <code>serveur.sh</code> remplace Apache.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>sudo systemctl start apache2</code><br><code>systemctl status apache2</code><br><code>curl localhost</code></div></div>
+<div><div class="lbl">Après</div><div class="new"><code>~/outils/serveur.sh &amp;</code><br><code>ps</code><br><code>cat ~/serveur.log</code></div></div>
+</div>
+<ul class="tight"><li><b>Énoncé :</b> démarrer le programme en arrière-plan, vérifier qu'il tourne avec <code>ps</code>, lire son état dans le journal.</li><li><b>Vérification :</b> un processus <code>serveur.sh</code> est vivant (lu par le canal 2) et <code>~/serveur.log</code> contient l'état attendu.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 11 — Publier sa page</h3>
+<p class="why">Blocage : <code>nano</code>, <code>sudo</code>, <code>/var/www/html</code> et <code>curl</code> n'existent pas dans l'image. Le dossier <code>~/site</code> remplace <code>/var/www/html</code>.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>sudo nano /var/www/html/index.html</code><br><code>curl localhost</code></div></div>
+<div><div class="lbl">Après</div><div class="new"><code>editer ~/site/index.html</code><br><code>cat ~/site/index.html</code><br><code>apercu ~/site/index.html</code></div></div>
+</div>
+<ul class="tight"><li><b>Énoncé :</b> écrire une page avec un <code>&lt;h1&gt;</code> et le mot « MMI », la relire, puis voir le rendu dans la fenêtre <code>apercu</code> (même style, scripts désactivés).</li><li><b>Vérification :</b> le fichier contient <code>&lt;h1&gt;</code> et « MMI » ; l'ouverture de <code>apercu</code> est enregistrée pour ce fichier.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 14 — Rédiger avec l'éditeur</h3>
+<p class="why">Blocage : <code>nano</code> est absente. L'éditeur de la page <code>editer</code> prend sa place.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>nano ~/sae105/contenus/bio.txt</code></div></div>
+<div><div class="lbl">Après</div><div class="new"><code>editer ~/sae105/contenus/bio.txt</code></div></div>
+</div>
+<ul class="tight"><li><b>Objectifs conservés :</b> au moins 3 lignes, mention de MMI, fichier relu avec <code>cat</code>. Une ancienne sauvegarde à la mission 14 est reprise sans perte : numéro, fichiers et mot de passe conservés, <code>~/site</code> et <code>~/outils/serveur.sh</code> recréés.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Missions 16 et 17 — Configuration et page équipe</h3>
+<p class="why">Blocage : <code>man</code> et <code>nano</code> sont absentes. Les commandes Linux demandées (<code>grep</code>, <code>echo</code>, <code>cat</code>) existent.</p>
+<div class="ba">
+<div><div class="lbl">Mission 16 — après</div><div class="new"><code>grep DocumentRoot ~/site.conf</code><br><code>echo /home/etudiant/site &gt; ~/sae105/docroot.txt</code></div></div>
+<div><div class="lbl">Mission 17 — après</div><div class="new"><code>editer ~/site/equipe.html</code> (un <code>&lt;h2&gt;</code>)<br><code>apercu ~/site/equipe.html</code></div></div>
+</div>
+<ul class="tight"><li><b>Vérification 16 :</b> <code>docroot.txt</code> contient uniquement le chemin. <b>Vérification 17 :</b> la page contient un <code>&lt;h2&gt;</code> et l'aperçu a été ouvert.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 18 — Validation finale</h3>
+<p class="why">Blocage : Apache et <code>systemctl</code> absents. Le script réel <code>validation.sh</code> contrôle les pages et le programme de la mission 10.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>curl localhost</code>, statut du service Apache</div></div>
+<div><div class="lbl">Après (testé)</div><div class="new"><code>chmod +x ~/scripts/validation.sh</code><br><code>~/scripts/validation.sh</code></div></div>
+</div>
+<ul class="tight"><li><b>Vérification :</b> le script est exécutable, il a été lancé, et son code de retour / sa sortie confirment les pages et <code>serveur.sh</code> actif.</li></ul>
+</div>
+
+<h2>Missions adaptées en détail (2/2)</h2>
+
+<div class="mcard">
+<h3>Missions 25 à 29 — Tubes et transformations</h3>
+<p class="why">Blocage : <code>rev</code> est absente. Les autres commandes des tubes (<code>cat</code>, <code>head</code>, <code>tail</code>, <code>wc</code>, <code>grep</code>, <code>cut</code>, <code>sort</code>, <code>uniq</code>, <code>tr</code>) existent.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>cat memo.txt | rev</code></div></div>
+<div><div class="lbl">Après (testé)</div><div class="new"><code>cat memo.txt | awk '{for(i=length($0);i>0;i--) printf substr($0,i,1); print ""}'</code></div></div>
+</div>
+<ul class="tight"><li><b>Stratégie :</b> l'étape « inverser une ligne » devient une recette <code>awk</code> fournie dans <code>lecon awk</code> et le mémo. L'élève recopie la formule et comprend qu'un tube transmet le texte ligne par ligne.</li><li><b>Autre option :</b> si l'on préfère ne pas montrer awk si tôt, remplacer l'objectif « inverser » par <code>tr</code> (changer/déplacer des lettres) ou <code>cut</code> (extraire une colonne). Le thème « transformer du texte » est conservé.</li><li><b>Vérification :</b> le résultat de la transformation est présent dans le fichier ou comparé à la sortie réelle de la commande dans Linux.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Missions 30 à 37 — Transformer du texte</h3>
+<p class="why">Blocage : <code>rev</code> est absente. <code>sort</code>, <code>uniq</code>, <code>wc</code>, <code>grep</code>, <code>tr</code>, <code>cut</code> fonctionnent (testés).</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>rev fichier</code> dans les objectifs d'inversion</div></div>
+<div><div class="lbl">Après</div><div class="new"><code>awk '{for(i=length($0);i>0;i--) printf substr($0,i,1); print ""}' fichier</code> ou étape <code>tr</code>/<code>cut</code></div></div>
+</div>
+<ul class="tight"><li><b>Stratégie :</b> seuls les objectifs qui utilisaient <code>rev</code> changent. Les neuf autres étapes gardent leurs commandes et leurs objectifs. Une mission peut aussi demander « écris la recette awk qui inverse chaque ligne » : la compétence est plus forte qu'un simple appel à <code>rev</code>.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 38 — Le planning</h3>
+<p class="why">Blocage : <code>cal</code> est absente. <code>date -d 2027-03-05 +%u</code> répond 5 (vendredi) : testé.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>cal 3 2027</code> puis lecture du calendrier</div></div>
+<div><div class="lbl">Après</div><div class="new"><code>date -d 2027-03-05 +%u</code> puis <code>reponse &lt;n°&gt; &lt;jour&gt;</code></div></div>
+</div>
+<ul class="tight"><li><b>Stratégie :</b> les objectifs 1, 2, 4 et 6 utilisent <code>date -d</code> avec des dates tirées au hasard, la réponse est vérifiée par <code>reponse</code>. L'objectif 3 garde <code>cut</code>, l'objectif 5 garde <code>sort -n</code>. La <code>lecon date</code> explique %u (1 lundi … 7 dimanche).</li><li><b>Mêmes changements :</b> mission 48 (dernier objectif) et mission 51 (jour de la semaine) utilisent aussi <code>date -d</code>.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 50 — Le grand audit</h3>
+<p class="why">Blocage : <code>tree</code>, <code>sudo</code>, <code>apt</code>, <code>systemctl</code>, <code>service</code> et <code>tar -z</code> sont absents ou retirés.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>tree dossier</code><br><code>sudo apt update</code><br><code>sudo systemctl stop apache2</code></div></div>
+<div><div class="lbl">Après (testé)</div><div class="new"><code>find dossier &gt; res&lt;n&gt;.txt</code><br><code>gzip -dc outils.tar.gz | tar -x</code><br><code>ps</code> puis <code>kill &lt;PID&gt;</code></div></div>
+</div>
+<ul class="tight"><li><b>Objectifs conservés :</b> <code>cd</code>, <code>pwd</code>, <code>whoami</code>, <code>hostname</code>, <code>mkdir -p</code>, <code>touch</code>, <code>cp</code>, <code>ls -a</code>, <code>find</code>, <code>grep</code>, <code>wc</code>, <code>cut</code>, <code>sort</code>.</li><li><b>Vérification :</b> les fichiers <code>res&lt;n&gt;.txt</code> contiennent les bonnes sorties ; l'archive est extraite ; le processus <code>serveur.sh</code> n'existe plus dans <code>ps</code>.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 51 — L'examen final</h3>
+<p class="why">Blocage : Apache, <code>curl</code>, <code>nano</code>, <code>cal</code> et <code>history</code> sont retirés ou absents.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>sudo systemctl start apache2</code><br><code>curl localhost</code><br><code>nano note.txt</code><br><code>cal 3 2027</code><br><code>history</code></div></div>
+<div><div class="lbl">Après</div><div class="new"><code>~/outils/serveur.sh &amp;</code><br><code>cat ~/serveur.log &gt; res&lt;n&gt;.txt</code><br><code>editer note.txt</code><br><code>date -d ... +%u</code><br><code>ls -l &gt; res&lt;n&gt;.txt</code></div></div>
+</div>
+<ul class="tight"><li><b>Objectifs conservés :</b> tous les autres objectifs de l'examen restent identiques. Les fichiers <code>res&lt;n&gt;.txt</code> sont vérifiés par le canal 2.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 52 — Inspecter les rushs</h3>
+<p class="why">Blocage : <code>du -b</code> et <code>stat</code> ne sont pas utilisables (option absente, commande absente). <code>nl</code>, <code>tee</code>, <code>diff</code>, <code>basename</code> fonctionnent.</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>du -b r&lt;n&gt;/*</code> et <code>stat fichier</code></div></div>
+<div><div class="lbl">Après</div><div class="new"><code>wc -c r&lt;n&gt;/*</code> (fichier le plus lourd)<br><code>ls -l</code> (droits)</div></div>
+</div>
+<ul class="tight"><li><b>Vérification :</b> le fichier de réponse contient le bon nom et la taille en octets ; les droits se lisent avec <code>ls -l</code>.</li></ul>
+</div>
+
+<div class="mcard">
+<h3>Mission 53 — Le grand final</h3>
+<p class="why">Blocage : <code>shuf</code> est absente. <code>awk</code>, <code>xargs</code> et <code>tee</code> fonctionnent (testés).</p>
+<div class="ba">
+<div><div class="lbl">Avant</div><div class="old"><code>shuf -n 3 noms.txt</code></div></div>
+<div><div class="lbl">Après (testé)</div><div class="new"><code>awk 'BEGIN{srand()} {print rand()"|"$0}' noms.txt | sort -n | head -3 | cut -d"|" -f2-</code></div></div>
+</div>
+<ul class="tight"><li><b>Stratégie :</b> la mission devient un enchaînement complet <code>awk | sort | head | cut</code> et <code>tee</code> : chaque commande a déjà été vue. Variante plus simple si la difficulté 4/5 est trop haute : <code>head -3 noms.txt</code> (tirage fixe) ou <code>sort noms.txt | head -3</code>.</li><li><b>Vérification :</b> le fichier de sortie contient 3 noms distincts tirés du fichier source ; le résultat est enregistré avec <code>tee</code>.</li></ul>
+</div>
+
+<h2>Les 53 missions : vue d'ensemble</h2>
+<div class="panel">
+<p class="sub" style="margin-bottom:12px"><span class="b ok">inchangée</span> = commandes et objectifs compatibles avec l'image. <span class="b apt">adaptée</span> = commande absente remplacée, ou contenu/objectif réécrit. La numérotation et l'ordre sont strictement conservés.</p>
+<div class="tablewrap" style="max-height:none">
+<table class="matrix">
+<thead><tr><th>Missions</th><th>Thème</th><th>Commandes clés après adaptation</th><th>Statut</th></tr></thead>
+<tbody>
+<tr><td>1–2</td><td>Se repérer et lire</td><td><code>pwd, ls, ls -a, cd, cat</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>3–5</td><td>Créer, copier, déplacer, supprimer</td><td><code>mkdir, touch, cp, mv, rm, rm -r, rmdir</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>6–7</td><td>Écrire et chercher</td><td><code>echo, &gt;, &gt;&gt;, cat, grep -r</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>8</td><td>Droits et exécution</td><td><code>ls -l, chmod +x, ./script</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>9</td><td>Installer un outil</td><td><code>zcat … | tar -t, gzip -dc … | tar -x, chmod +x, ./installer.sh</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>10</td><td>Démarrer le serveur</td><td><code>~/outils/serveur.sh &amp;, ps, cat ~/serveur.log</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>11</td><td>Publier sa page</td><td><code>editer, cat, apercu</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>12–13</td><td>Lire et retrouver</td><td><code>head, tail, wc, find, cp, mv</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>14</td><td>Rédiger avec editer</td><td><code>editer ~/sae105/contenus/bio.txt</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>15</td><td>Rendre exécutable</td><td><code>ls -l, chmod +x, ./script</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>16</td><td>Lire la configuration</td><td><code>grep DocumentRoot, echo &gt; docroot.txt</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>17</td><td>Page équipe</td><td><code>editer ~/site/equipe.html, apercu</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>18</td><td>Validation finale</td><td><code>chmod +x ~/scripts/validation.sh, ~/scripts/validation.sh</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>19–21</td><td>Jokers *, ?, [ ]</td><td><code>ls, cat, cp, mv, rm, grep, wc, chmod, find</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>22–24</td><td>Trier, dédoublonner, couper</td><td><code>sort, uniq, cut</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>25–29</td><td>Tubes et transformations</td><td><code>cat, head, tail, wc, grep, cut, sort, uniq, tr, awk (au lieu de rev)</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>30–37</td><td>Transformer du texte</td><td><code>sort, uniq, wc, grep, tr, cut, awk (au lieu de rev)</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>38</td><td>Le planning</td><td><code>date -d +%u, reponse, cut, sort -n</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>39–41</td><td>Processus réels</td><td><code>ps, kill, kill -9</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>42–43</td><td>Droits et lecture</td><td><code>chmod, ls -l</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>44–47</td><td>Ménage et recherche</td><td><code>find, mv, rm, grep, cut, sort, uniq, tr, chmod</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>48</td><td>L’astreinte</td><td><code>date -d +%u, reponse</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>49</td><td>Processus et fichiers</td><td><code>find, mv, rm, grep, cut, sort, uniq, tr, chmod, ps, kill</code></td><td><span class="b ok">inchangée</span></td></tr>
+<tr><td>50</td><td>Le grand audit</td><td><code>find dossier &gt; res, gzip -dc | tar -x, ps, kill, cd, pwd, whoami, hostname, mkdir -p, touch, cp, ls -a, grep, wc, cut, sort</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>51</td><td>L’examen final</td><td><code>~/outils/serveur.sh &amp;, cat ~/serveur.log &gt; res, editer note.txt, date -d, ls -l &gt; res</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>52</td><td>Inspecter les rushs</td><td><code>wc -c, ls -l, nl, tee, diff, basename</code></td><td><span class="b apt">adaptée</span></td></tr>
+<tr><td>53</td><td>Le grand final</td><td><code>awk, xargs, tee, awk | sort | head | cut (au lieu de shuf)</code></td><td><span class="b apt">adaptée</span></td></tr>
+</tbody></table></div>
+</div>
+
+<h2>Lots de travail et points de contrôle</h2>
+<div class="svgwrap">
+<svg viewBox="0 0 1040 236" role="img" aria-labelledby="roadTitle roadDesc" xmlns="http://www.w3.org/2000/svg">
+  <title id="roadTitle">Feuille de route en 7 lots</title>
+  <desc id="roadDesc">Lots 0 à 6 : inventaire, moteur, commandes du navigateur, validation et sauvegarde, missions 1 à 21, missions 22 à 53, puis finitions et tests.</desc>
+  <defs>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#57d364"/><stop offset="0.55" stop-color="#7b5cff"/><stop offset="1" stop-color="#ffb454"/></linearGradient>
+    <style>
+.lt {
+    fill: #ffffff;
+    font: 600 13.5px Consolas, monospace
+}
+
+.lk {
+    fill: #57d364;
+    font: 700 10.5px Consolas, monospace;
+    letter-spacing: .12em
+}
+
+.ld {
+    fill: #8b99a8;
+    font: 11px Consolas, monospace
+}
+
+.lc {
+    fill: #d8e1ea;
+    font: 11px Consolas, monospace
+}
+
+.box {
+    fill: #111922;
+    stroke: #2a3a4a;
+    stroke-width: 1.3
+}
+
+.boxdone {
+    fill: #0f1d17;
+    stroke: #3f8050;
+    stroke-width: 1.4
+}
+
+.diff {
+    font: 11px Consolas, monospace
+}
+</style>
+  </defs>
+  <rect x="24" y="10" width="992" height="1" fill="none"/>
+  <line x1="44" y1="30" x2="996" y2="30" stroke="url(#line)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="44" cy="30" r="6" fill="#57d364"/>
+  <circle cx="996" cy="30" r="6" fill="#ffb454"/>
+  <!-- 7 lots -->
+  <g>
+    <rect class="boxdone" x="24" y="52" width="132" height="168" rx="11"/>
+    <text class="lk" x="38" y="72">LOT 0 · FAIT</text>
+    <text class="lt" x="38" y="92">Inventaire</text>
+    <text class="ld" x="38" y="110">Image interrogée</text>
+    <text class="ld" x="38" y="125">dans la VM.</text>
+    <text class="lc" x="38" y="148">Gate : §5 vérifiée</text>
+    <text class="lc" x="38" y="163">35/37 présentes</text>
+    <text class="diff" x="38" y="200" fill="#57d364">Difficulté 2/5</text>
+  </g>
+  <g>
+    <rect class="box" x="168" y="52" width="132" height="168" rx="11"/>
+    <text class="lk" x="182" y="72">LOT 1</text>
+    <text class="lt" x="182" y="92">Moteur v86</text>
+    <text class="ld" x="182" y="110">Interface actuelle,</text>
+    <text class="ld" x="182" y="125">liaison série.</text>
+    <text class="lc" x="182" y="148">Gate : missions 1</text>
+    <text class="lc" x="182" y="163">et 2 jouables</text>
+    <text class="diff" x="182" y="200" fill="#ffb454">Difficulté 4/5</text>
+  </g>
+  <g>
+    <rect class="box" x="312" y="52" width="132" height="168" rx="11"/>
+    <text class="lk" x="326" y="72">LOT 2</text>
+    <text class="lt" x="326" y="92">Navigateur</text>
+    <text class="ld" x="326" y="110">aide, lecon, editer,</text>
+    <text class="ld" x="326" y="125">apercu, reponse…</text>
+    <text class="lc" x="326" y="148">Gate : zéro conflit</text>
+    <text class="lc" x="326" y="163">de nom</text>
+    <text class="diff" x="326" y="200" fill="#ffb454">Difficulté 3/5</text>
+  </g>
+  <g>
+    <rect class="box" x="456" y="52" width="132" height="168" rx="11"/>
+    <text class="lk" x="470" y="72">LOT 3</text>
+    <text class="lt" x="470" y="92">Validation</text>
+    <text class="ld" x="470" y="110">État réel, canal 2,</text>
+    <text class="ld" x="470" y="125">sauvegarde.</text>
+    <text class="lc" x="470" y="148">Gate : reprise à</text>
+    <text class="lc" x="470" y="163">la mission 14 OK</text>
+    <text class="diff" x="470" y="200" fill="#ffb454">Difficulté 4/5</text>
+  </g>
+  <g>
+    <rect class="box" x="600" y="52" width="132" height="168" rx="11"/>
+    <text class="lk" x="614" y="72">LOT 4</text>
+    <text class="lt" x="614" y="92">Missions 1–21</text>
+    <text class="ld" x="614" y="110">Contenus, tirages,</text>
+    <text class="ld" x="614" y="125">objectifs, indices.</text>
+    <text class="lc" x="614" y="148">Gate : toutes</text>
+    <text class="lc" x="614" y="163">terminables</text>
+    <text class="diff" x="614" y="200" fill="#57d364">Difficulté 3/5</text>
+  </g>
+  <g>
+    <rect class="box" x="744" y="52" width="132" height="168" rx="11"/>
+    <text class="lk" x="758" y="72">LOT 5</text>
+    <text class="lt" x="758" y="92">Missions 22–53</text>
+    <text class="ld" x="758" y="110">Adaptations awk,</text>
+    <text class="ld" x="758" y="125">tar, date, shuf.</text>
+    <text class="lc" x="758" y="148">Gate : plusieurs</text>
+    <text class="lc" x="758" y="163">tirages OK</text>
+    <text class="diff" x="758" y="200" fill="#ffb454">Difficulté 4/5</text>
+  </g>
+  <g>
+    <rect class="box" x="888" y="52" width="128" height="168" rx="11"/>
+    <text class="lk" x="902" y="72">LOT 6</text>
+    <text class="lt" x="902" y="92">Finitions</text>
+    <text class="ld" x="902" y="110">Leçons, mémo,</text>
+    <text class="ld" x="902" y="125">corrigé, tests.</text>
+    <text class="lc" x="902" y="148">Gate : recette</text>
+    <text class="lc" x="902" y="163">automatisée</text>
+    <text class="diff" x="902" y="200" fill="#57d364">Difficulté 3/5</text>
+  </g>
+  <text x="24" y="20" fill="#8b99a8" font-family="Consolas,monospace" font-size="11">Départ : image réelle analysée</text>
+  <text x="992" y="20" fill="#8b99a8" font-family="Consolas,monospace" font-size="11" text-anchor="end">Arrivée : 53 missions conformes, hors ligne</text>
+</svg>
+
+<p class="cap">Schéma 2 — Sept lots, chacun avec un critère de sortie mesurable (gate). L'échelle de difficulté est celle du cahier : 1 très facile, 5 très difficile.</p>
+</div>
+<div class="panel" style="margin-top:12px">
+<div class="tablewrap" style="max-height:none">
+<table class="dec">
+<thead><tr><th>Lot</th><th>Contenu</th><th>Critère de sortie</th><th>Difficulté</th></tr></thead>
+<tbody>
+<tr><td>0 · fait</td><td>Inventaire réel de l'image, tests des commandes et des options ; livrable <code>commandes_image_linux.html</code>.</td><td>La section 5 du cahier est vérifiée ; les écarts sont connus (rev, shuf, tar -z).</td><td>2/5</td></tr>
+<tr><td>1</td><td>Moteur v86 dans l'interface actuelle, liaison série, traduction ANSI vers <code>c-dir</code>, <code>c-exec</code>, <code>c-error</code>.</td><td>Missions 1 et 2 jouables avec le vrai Linux.</td><td>4/5</td></tr>
+<tr><td>2</td><td>Filtre de commandes, commandes du navigateur, Tab, <code>editer</code>, <code>apercu</code> (scripts désactivés).</td><td>Aucun conflit de nom ; les 13 commandes page fonctionnent.</td><td>3/5</td></tr>
+<tr><td>3</td><td>Validation par état final, canal 2 invisible, sauvegarde et reprise au format actuel.</td><td>Reprise d'une partie à la mission 14 réussie.</td><td>4/5</td></tr>
+<tr><td>4</td><td>Missions 1 à 21 entièrement réécrites (tirages, objectifs, indices, leçons).</td><td>Toutes terminables.</td><td>3/5</td></tr>
+<tr><td>5</td><td>Missions 22 à 53, adaptations <code>awk</code>, <code>zcat</code>/<code>tar</code>, <code>date -d</code>, processus réels.</td><td>Terminables avec plusieurs tirages.</td><td>4/5</td></tr>
+<tr><td>6</td><td>Leçons, mémo, corrigé, tests automatisés, guide enseignant, README.</td><td>Partie complète automatisée sans erreur.</td><td>3/5</td></tr>
+</tbody></table></div>
+</div>
+
+<h2>Note de difficulté générale du projet final</h2>
+<div class="panel">
+<p style="font-size:13px;color:#dfe7ef;margin-bottom:10px"><b>Note globale : 4 / 5 (difficile).</b> Le chantier reste faisable, mais il n'est pas un simple remplacement de fichier. Trois raisons : le vrai Linux est caché derrière la liaison série asynchrone (délais, codes ANSI, processus), les 53 missions doivent être revalidées sans image modifiée, et la sauvegarde existante doit rester compatible.</p>
+<div class="grid2">
+<div class="card"><h3>Technique <span style="color:#ffb454">4/5</span></h3><p>v86, liaison série, filtre des commandes, canal de validation, reprise de sauvegarde.</p></div>
+<div class="card"><h3>Charge de travail <span style="color:#ffb454">4/5</span></h3><p>7 lots, 26 missions réécrites, 27 à revalider, recette complète. À planifier sur plusieurs jours, pas une seule séance.</p></div>
+<div class="card"><h3>Risque <span style="color:#57d364">3/5</span></h3><p>Les incertitudes majeures sont levées (image inventoriée, commandes testées, remplacements connus). Le risque restant vient de la liaison série et de la recette.</p></div>
+<div class="card"><h3>Bénéfice <span style="color:#57d364">5/5</span></h3><p>L'élève utilise un vrai shell Linux hors ligne, avec 53 missions fidèles au cahier et une interface inchangée.</p></div>
+</div>
+<p style="font-size:12px;color:var(--dim);margin-top:10px">Moyenne des lots : 3,3/5. La note globale est relevée à 4/5 car les lots 1 et 3 (liaison série et sauvegarde) sont sur le chemin critique et conditionnent tous les autres.</p>
+</div>
+
+<h2>Risques et parades</h2>
+<div class="panel">
+<div class="tablewrap" style="max-height:none">
+<table class="dec">
+<thead><tr><th>Risque</th><th>Parade prévue</th></tr></thead>
+<tbody>
+<tr><td>Liaison série instable</td><td>Marqueurs uniques de début et de fin, délai maximum, file d'attente des lignes, normalisation des espaces et des codes ANSI avant comparaison. Testé dans la VM pour l'inventaire.</td></tr>
+<tr><td>Processus qui ignorent l'arrêt</td><td><code>mineur</code> et <code>zombie</code> ignorent SIGTERM : utiliser <code>kill -9</code>, puis vérifier avec <code>ps</code> que le PID a disparu.</td></tr>
+<tr><td>Démarrage de la VM (quelques secondes)</td><td>Écran de chargement dans le style actuel, saisie mise en attente, commandes prêtes dès que l'invite apparaît. Aucun réseau nécessaire.</td></tr>
+<tr><td>Conflit entre commande du jeu et commande Linux</td><td>La liste des noms du jeu a été vérifiée avec <code>command -v</code> : aucun n'existe dans l'image. Le filtre reconnaît d'abord les commandes du jeu, puis envoie le reste à Linux.</td></tr>
+<tr><td>Anciennes sauvegardes</td><td>Mêmes clés, même format, ajouts seulement. Une partie à la mission 14 garde son numéro, ses fichiers et son mot de passe ; les pages sont copiées dans <code>~/site</code> et <code>serveur.sh</code> est recréé.</td></tr>
+<tr><td>Commandes absentes redécouvertes plus tard</td><td>L'inventaire Lot 0 est la référence. Toute nouvelle mission est testée dans la VM avant rédaction ; une commande absente n'est jamais exigée.</td></tr>
+<tr><td>Scripts dans les pages HTML des élèves</td><td><code>apercu</code> affiche la page dans une fenêtre de même style avec scripts désactivés.</td></tr>
+<tr><td>Vérification trop naïve</td><td>Le canal 2 contrôle l'état final réel (fichiers, contenus, droits, processus). La ligne tapée n'est contrôlée que si la commande est l'objectif.</td></tr>
+<tr><td>Copier-coller cassé par xterm.js</td><td>Tests de recette dédiés : Ctrl+C avec sélection copie, sans sélection interrompt ; Ctrl+V, clic droit et glisser-déposer collent ; Tab, flèches et Ctrl+L conservés.</td></tr>
+</tbody></table></div>
+</div>
+
+<h2>Recette finale — cases à cocher</h2>
+<div class="panel"><div class="grid2">
+<div class="card"><h3>Interface et gestes</h3><p>Charte identique hors ajouts CSS · sélection et copie · Ctrl+C avec et sans sélection · collage (Ctrl+V, clic droit, glisser-déposer) · Tab, flèches, Ctrl+L · mémo et arborescence présents.</p></div>
+<div class="card"><h3>Missions</h3><p>53 numéros, ordre conservé · 53 missions terminables hors ligne · plusieurs tirages testés · 3 indices jamais la réponse · toute commande vue en <code>lecon</code> avant usage · aucune commande interdite dans les consignes.</p></div>
+<div class="card"><h3>Moteur et sauvegarde</h3><p>Progression et objectifs en direct · chronomètre limité aux sessions ouvertes · certificat PDF · mêmes clés localStorage et même format · ancienne sauvegarde chargée · reprise mission 14 vérifiée · fichiers et droits recréés.</p></div>
+<div class="card"><h3>Conformité et crédits</h3><p>Shell <code>etudiant</code>, jamais root · 100 % hors ligne · aucune modification de <code>data.js</code> · licence MIT et crédit à Nicolas Maurin conservés · tests automatisés sans erreur · guide enseignant et README à jour.</p></div>
+</div></div>
+
+<p class="foot"><b>Sources :</b> <code>cahier_des_charges_MMI_Linux_Quest.md</code> (version 1 du 24 décembre 2026), inventaire de l'image dans <code>commandes_image_linux.html</code>, VM du prototype <code>prototype_vrai_linux/lib/data.js</code>. Constats et commandes de remplacement exécutés dans la VM le 24 décembre 2026. Ce document est autonome : styles et schémas SVG sont inclus, aucune image externe n'est utilisée.</p>
+
+</div></body></html>

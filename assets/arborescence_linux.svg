@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1184 880" width="1184" height="880" role="img" aria-labelledby="arbTitle arbDesc">
+  <title id="arbTitle">Arborescence Linux</title>
+  <desc id="arbDesc">Exemple d'arborescence du système de fichiers Linux, avec l'utilisateur etudiant et le serveur web Apache installé. Sous la racine / : bin, boot, dev, etc, home, lib, media, mnt, opt, proc, root, run, sbin, srv, tmp, usr, var. Sous /home/etudiant : Documents, Images, Téléchargements. Le site web d'Apache se trouve dans /var/www/html.</desc>
+  <defs>
+    <style>
+      .bg{fill:#17151f}
+      .frame{fill:#1e1b29;stroke:#383249;stroke-width:2}
+      .ttl{fill:#ece8f4;font:700 26px Georgia,serif}
+      .sub{fill:#a29cb5;font:14px Consolas,monospace}
+      .dir{fill:#ffb000;font:600 17px Consolas,monospace}
+      .note{fill:#cfc8dc;font:14px Consolas,monospace}
+      .path{fill:#7fd4ff;font:600 16px Consolas,monospace}
+      .line{stroke:#5b5470;stroke-width:2;fill:none}
+      .hl{fill:#2a2438;stroke:#ffb000;stroke-width:1.5}
+      .web{fill:#1f2a24;stroke:#6fe0a8;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect class="bg" width="1184" height="880"/>
+  <rect class="frame" x="16" y="16" width="1152" height="848" rx="16"/>
+  <text class="ttl" x="56" y="70">🐧 Arborescence d'un système Linux</text>
+  <text class="sub" x="56" y="98">Tout part de la racine / — les chemins absolus commencent par /</text>
+
+  <!-- Racine -->
+  <rect class="hl" x="520" y="126" width="144" height="46" rx="10"/>
+  <text class="path" x="592" y="156" text-anchor="middle">/  (racine)</text>
+
+  <!-- Barre verticale sous la racine -->
+  <path class="line" d="M592 172 V 214 M100 214 H1084 M100 214 V 244 M190 214 V 244 M280 214 V 244 M370 214 V 244 M460 214 V 244 M550 214 V 244 M645 214 V 244 M735 214 V 244 M825 214 V 244 M915 214 V 244 M1005 214 V 244 M1084 214 V 244"/>
+
+  <!-- Répertoires de premier niveau -->
+  <g class="dir" text-anchor="middle">
+    <text x="100" y="268">/bin</text>
+    <text x="190" y="268">/boot</text>
+    <text x="280" y="268">/dev</text>
+    <text x="370" y="268">/etc</text>
+    <text x="460" y="268">/home</text>
+    <text x="550" y="268">/lib</text>
+    <text x="645" y="268">/media</text>
+    <text x="735" y="268">/mnt</text>
+    <text x="825" y="268">/opt</text>
+    <text x="915" y="268">/proc</text>
+    <text x="1005" y="268">/root</text>
+    <text x="1084" y="268">/run</text>
+  </g>
+  <g class="note" text-anchor="middle" font-size="12">
+    <text x="100" y="292">commandes</text>
+    <text x="100" y="308">essentielles</text>
+    <text x="190" y="292">fichiers de</text>
+    <text x="190" y="308">démarrage</text>
+    <text x="280" y="292">périphériques</text>
+    <text x="370" y="292">configuration</text>
+    <text x="370" y="308">du système</text>
+    <text x="460" y="292">dossiers des</text>
+    <text x="460" y="308">utilisateurs</text>
+    <text x="550" y="292">bibliothèques</text>
+    <text x="645" y="292">supports</text>
+    <text x="645" y="308">amovibles</text>
+    <text x="735" y="292">points de</text>
+    <text x="735" y="308">montage</text>
+    <text x="825" y="292">logiciels</text>
+    <text x="825" y="308">optionnels</text>
+    <text x="915" y="292">processus</text>
+    <text x="1005" y="292">dossier de</text>
+    <text x="1005" y="308">root</text>
+    <text x="1084" y="292">données</text>
+    <text x="1084" y="308">temporaires</text>
+  </g>
+
+  <!-- Deuxième rangée -->
+  <g class="dir" text-anchor="middle">
+    <text x="250" y="360">/sbin</text>
+    <text x="430" y="360">/srv</text>
+    <text x="610" y="360">/tmp</text>
+    <text x="790" y="360">/usr</text>
+    <text x="970" y="360">/var</text>
+  </g>
+  <g class="note" text-anchor="middle" font-size="12">
+    <text x="250" y="384">commandes</text>
+    <text x="250" y="400">d'administration</text>
+    <text x="430" y="384">données des</text>
+    <text x="430" y="400">services</text>
+    <text x="610" y="384">fichiers</text>
+    <text x="610" y="400">temporaires</text>
+    <text x="790" y="384">applications et</text>
+    <text x="790" y="400">ressources partagées</text>
+    <text x="970" y="384">données variables</text>
+    <text x="970" y="400">(journaux, sites…)</text>
+  </g>
+  <path class="line" d="M100 320 V 336 M1084 320 V 336 M100 336 H1084"/>
+
+  <!-- Dossier personnel -->
+  <rect class="hl" x="330" y="458" width="230" height="48" rx="10"/>
+  <text class="path" x="445" y="488" text-anchor="middle">/home/etudiant</text>
+  <path class="line" d="M445 506 V 540 M385 540 V 570 M445 540 V 570 M505 540 V 570"/>
+  <g class="dir" text-anchor="middle">
+    <text x="385" y="592">Documents</text>
+    <text x="445" y="592">Images</text>
+    <text x="505" y="592">Téléchargements</text>
+  </g>
+  <text class="note" x="330" y="438">Dossier personnel de l'utilisateur (noté ~)</text>
+
+  <!-- Site web -->
+  <rect class="web" x="760" y="548" width="300" height="84" rx="12"/>
+  <text class="path" x="910" y="580" text-anchor="middle">/var/www/html</text>
+  <text class="note" x="910" y="604" text-anchor="middle" fill="#b9f2d5">Le site web d'Apache : index.html</text>
+  <text class="note" x="910" y="622" text-anchor="middle" fill="#b9f2d5">Les fichiers placés ici sont servis</text>
+  <text class="note" x="910" y="638" text-anchor="middle" fill="#b9f2d5">par le serveur web (curl localhost).</text>
+  <path class="line" d="M970 410 V 460 H 910 V 548" stroke="#6fe0a8"/>
+
+  <!-- Légende -->
+  <rect class="frame" x="56" y="690" width="1072" height="140" rx="12"/>
+  <text class="ttl" x="84" y="726" font-size="19">À retenir</text>
+  <text class="note" x="84" y="756">• Un chemin absolu commence par / : par exemple /home/etudiant/sae105</text>
+  <text class="note" x="84" y="780">• ~ remplace /home/etudiant : ~/sae105 et /home/etudiant/sae105 désignent le même dossier</text>
+  <text class="note" x="84" y="804">• /etc contient la configuration (dont /etc/apache2), /var les données variables, /tmp les fichiers temporaires</text>
+</svg>

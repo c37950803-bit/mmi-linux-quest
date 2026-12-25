@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commandes de l'image Linux — MMI Linux Quest</title>
+<style>
+:root {
+    --bg: #0c1117;
+    --panel: #10161d;
+    --panel2: #141c25;
+    --fg: #d8e1ea;
+    --dim: #8b99a8;
+    --green: #57d364;
+    --accent: #7b5cff;
+    --warn: #ffb454;
+    --red: #ff5c6c;
+    --line: #22303d
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 85% -10%, rgba(123, 92, 255, .18), transparent 60%), radial-gradient(900px 500px at -10% 10%, rgba(87, 211, 100, .10), transparent 55%), var(--bg);
+    color: var(--fg);
+    font: 15px/1.55 "Consolas", "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+    padding: 28px 18px 60px
+}
+
+.wrap {
+    max-width: 1180px;
+    margin: 0 auto
+}
+
+.hero {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px 26px;
+    background: linear-gradient(135deg, rgba(123, 92, 255, .14), rgba(16, 22, 29, .92) 45%, rgba(87, 211, 100, .08));
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .35)
+}
+
+.kicker {
+    color: var(--green);
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin: 0 0 8px
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #fff, var(--fg) 45%, var(--green));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent
+}
+
+.sub {
+    margin: 0;
+    color: var(--dim);
+    max-width: 900px
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px
+}
+
+.tag {
+    border: 1px solid var(--line);
+    background: rgba(12, 17, 23, .6);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12.5px;
+    color: var(--fg)
+}
+
+.tag b {
+    color: var(--green);
+    font-weight: 600
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin: 18px 0 26px
+}
+
+.stat {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: linear-gradient(180deg, var(--panel2), var(--panel))
+}
+
+.stat .n {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1
+}
+
+.stat .l {
+    font-size: 12px;
+    color: var(--dim);
+    margin-top: 4px
+}
+
+.stat.g .n {
+    color: var(--green)
+}
+
+.stat.v .n {
+    color: #a996ff
+}
+
+.stat.r .n {
+    color: var(--red)
+}
+
+.stat.w .n {
+    color: var(--warn)
+}
+
+h2 {
+    font-size: 19px;
+    margin: 34px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+h2:before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--green))
+}
+
+.panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(16, 22, 29, .86);
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .22)
+}
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px
+}
+
+.theme {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    background: linear-gradient(180deg, rgba(20, 28, 37, .9), rgba(16, 22, 29, .9))
+}
+
+.theme h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #fff
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px
+}
+
+.chip {
+    font-size: 12.5px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(12, 17, 23, .7);
+    white-space: nowrap
+}
+
+.chip.ok {
+    border-color: rgba(87, 211, 100, .45);
+    color: #b9f3c1
+}
+
+.chip.ok b {
+    color: var(--green)
+}
+
+.chip.warn {
+    border-color: rgba(255, 180, 84, .55);
+    color: #ffe0b5
+}
+
+.chip.warn b {
+    color: var(--warn)
+}
+
+.chip.ko {
+    border-color: rgba(255, 92, 108, .55);
+    background: rgba(255, 92, 108, .08);
+    color: #ffc2c9
+}
+
+.chip.ko b {
+    color: var(--red)
+}
+
+.alert {
+    border: 1px solid rgba(255, 180, 84, .4);
+    background: linear-gradient(90deg, rgba(255, 180, 84, .10), rgba(16, 22, 29, .6));
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin: 12px 0;
+    font-size: 13.5px
+}
+
+.alert b {
+    color: var(--warn)
+}
+
+code {
+    background: rgba(123, 92, 255, .14);
+    border: 1px solid rgba(123, 92, 255, .25);
+    padding: 1px 6px;
+    border-radius: 6px;
+    color: #d9d0ff
+}
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px
+}
+
+input[type=search],
+select {
+    background: #0b1016;
+    border: 1px solid var(--line);
+    color: var(--fg);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font: inherit;
+    font-size: 13.5px;
+    outline: none
+}
+
+input[type=search] {
+    flex: 1;
+    min-width: 220px
+}
+
+input[type=search]:focus,
+select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(123, 92, 255, .18)
+}
+
+.count {
+    color: var(--dim);
+    font-size: 12.5px;
+    margin-left: auto
+}
+
+.tablewrap {
+    max-height: 620px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #0b1016
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px
+}
+
+thead th {
+    position: sticky;
+    top: 0;
+    background: #121a23;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--dim);
+    font-weight: 600;
+    white-space: nowrap;
+    z-index: 2
+}
+
+tbody td {
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(34, 48, 61, .6);
+    vertical-align: top
+}
+
+tbody tr:hover {
+    background: rgba(123, 92, 255, .07)
+}
+
+.cmd {
+    color: #fff;
+    font-weight: 600
+}
+
+.b {
+    display: inline-block;
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    white-space: nowrap
+}
+
+.b.app {
+    color: #9fe3ff;
+    border-color: rgba(56, 189, 248, .35);
+    background: rgba(56, 189, 248, .08)
+}
+
+.b.bin {
+    color: #d9d0ff;
+    border-color: rgba(123, 92, 255, .4);
+    background: rgba(123, 92, 255, .12)
+}
+
+.b.shell {
+    color: #ffe0b5;
+    border-color: rgba(255, 180, 84, .4);
+    background: rgba(255, 180, 84, .09)
+}
+
+.b.ok {
+    color: #b9f3c1;
+    border-color: rgba(87, 211, 100, .45);
+    background: rgba(87, 211, 100, .08)
+}
+
+.b.ko {
+    color: #ffc2c9;
+    border-color: rgba(255, 92, 108, .45);
+    background: rgba(255, 92, 108, .09)
+}
+
+.b.cal {
+    color: var(--dim)
+}
+
+.note {
+    color: var(--dim);
+    font-size: 12px
+}
+
+.foot {
+    margin-top: 26px;
+    color: var(--dim);
+    font-size: 12.5px;
+    line-height: 1.7
+}
+
+.foot b {
+    color: var(--fg)
+}
+
+@media(max-width:700px) {
+    .note-col {
+        display: none
+    }
+
+    .count {
+        margin-left: 0
+    }
+}
+</style></head><body><div class="wrap">
+<header class="hero">
+<p class="kicker">Lot 0 · Inventaire de l'image · MMI Linux Quest</p>
+<h1>Commandes disponibles dans l'image Linux</h1>
+<p class="sub">Inventaire vérifié en démarrant la VM du prototype (<code>prototype_vrai_linux/lib/data.js</code>) et en exécutant les commandes dans le shell réel. Chaque ligne du tableau vient de l'image, pas d'une liste théorique.</p>
+<div class="tags"><span class="tag">Système : <b>Buildroot 2020.05</b></span><span class="tag">Noyau : <b>Linux 5.6.15 i686</b></span><span class="tag">BusyBox : <b>v1.31.1 (2020-07-17)</b></span><span class="tag">Shell : <b>ash</b></span><span class="tag">Utilisateur : <b>etudiant</b> (uid 1000)</span><span class="tag">PATH : <b>/bin:/usr/bin</b></span></div>
+</header>
+<div class="stats">
+<div class="stat g"><div class="n">35 / 37</div><div class="l">commandes autorisées (§5) présentes</div></div>
+<div class="stat r"><div class="n">2</div><div class="l">absentes : rev, shuf</div></div>
+<div class="stat w"><div class="n">1</div><div class="l">réserve : tar sans option -z</div></div>
+<div class="stat"><div class="n">235</div><div class="l">commandes dans le PATH (/bin, /usr/bin)</div></div>
+<div class="stat"><div class="n">87</div><div class="l">commandes hors PATH (/sbin, /usr/sbin)</div></div>
+<div class="stat v"><div class="n">270 + 22</div><div class="l">applets BusyBox + binaires séparés</div></div>
+</div>
+<h2>Vérification du cahier des charges (§5)</h2>
+<div class="panel">
+<div class="themes"><div class="theme"><h3>Se déplacer et lire</h3><div class="chips"><span class="chip ok" title="Intégrée au shell ash, pas un fichier."><b>cd</b> OK</span><span class="chip ok" title="Intégrée au shell ash (et applet BusyBox)."><b>pwd</b> OK</span><span class="chip ok" title=""><b>ls</b> OK</span><span class="chip ok" title=""><b>cat</b> OK</span><span class="chip ok" title=""><b>head</b> OK</span><span class="chip ok" title=""><b>tail</b> OK</span><span class="chip ok" title="wc -c testé."><b>wc</b> OK</span></div></div><div class="theme"><h3>Gérer les fichiers</h3><div class="chips"><span class="chip ok" title=""><b>mkdir</b> OK</span><span class="chip ok" title=""><b>touch</b> OK</span><span class="chip ok" title=""><b>cp</b> OK</span><span class="chip ok" title=""><b>mv</b> OK</span><span class="chip ok" title=""><b>rm</b> OK</span><span class="chip ok" title=""><b>rmdir</b> OK</span><span class="chip ok" title="chmod +x testé."><b>chmod</b> OK</span><span class="chip ok" title="find -name et -type f testés."><b>find</b> OK</span><span class="chip warn" title="Présente, mais sans compression : -z est refusé. Contournement : zcat / gzip -dc."><b>tar</b> réserve</span></div></div><div class="theme"><h3>Traiter du texte</h3><div class="chips"><span class="chip ok" title="Intégrée au shell ash (et applet BusyBox)."><b>echo</b> OK</span><span class="chip ok" title="grep -r testé. Options -c, -i, -v, -n disponibles."><b>grep</b> OK</span><span class="chip ok" title="sort -n testé."><b>sort</b> OK</span><span class="chip ok" title="uniq -c testé."><b>uniq</b> OK</span><span class="chip ok" title=""><b>cut</b> OK</span><span class="chip ok" title=""><b>tr</b> OK</span><span class="chip ko" title=""><b>rev</b> absente</span><span class="chip ok" title=""><b>nl</b> OK</span><span class="chip ok" title=""><b>tee</b> OK</span><span class="chip ok" title=""><b>diff</b> OK</span><span class="chip ok" title="awk fonctionne (BusyBox awk)."><b>awk</b> OK</span><span class="chip ok" title="xargs testé."><b>xargs</b> OK</span><span class="chip ko" title=""><b>shuf</b> absente</span><span class="chip ok" title=""><b>basename</b> OK</span></div></div><div class="theme"><h3>Système</h3><div class="chips"><span class="chip ok" title="Testée : affiche PID, USER, COMMAND."><b>ps</b> OK</span><span class="chip ok" title="Intégrée au shell ash (et applet BusyBox). kill -9 testé."><b>kill</b> OK</span><span class="chip ok" title="date -d 2027-03-05 +%u répond 5 (vendredi). Testé."><b>date</b> OK</span><span class="chip ok" title=""><b>whoami</b> OK</span><span class="chip ok" title=""><b>hostname</b> OK</span><span class="chip ok" title="Testée."><b>clear</b> OK</span></div></div></div>
+<div class="alert"><b>rev et shuf sont absentes.</b> BusyBox v1.31.1 répond « applet not found ». Les missions 25 à 29 et 53 qui les utilisent doivent s'adapter (ou l'image doit être complétée).</div>
+<div class="alert"><b>tar ne gère pas gzip :</b> <code>tar -tzf</code> et <code>tar -xzf</code> échouent avec « invalid option -- z ». Solutions testées dans la VM : lister avec <code>zcat outil.tar.gz | tar -t</code>, extraire avec <code>gzip -dc outil.tar.gz | tar -x</code> (et <code>-C dossier</code> pour changer de dossier).</div>
+<div class="alert"><b>Commandes retirées par le cahier des charges :</b> apt, apt-get, systemctl, service, sudo, man, nano, tree, cal, stat, rev, shuf → absentes. <b>curl</b> est pourtant présente dans /usr/bin, et <b>du</b> et <b>history</b> (intégrée au shell) sont présentes : à ne pas utiliser dans les missions. Éditeurs présents : <code>ed</code>, <code>vi</code>, <code>joe</code>, <code>less</code>.</div>
+</div>
+<h2>Toutes les commandes de l'image</h2>
+<div class="panel">
+<div class="tools">
+<input id="q" type="search" placeholder="Filtrer par nom, catégorie, note…" autocomplete="off">
+<select id="cat"><option value="">Toutes les catégories</option><option>Administration système</option><option>Archives et compression</option><option>Calcul et divers</option><option>Disques, périphériques et console</option><option>Éditeurs</option><option>Empreintes et encodage</option><option>Fichiers et dossiers</option><option>Processus et système</option><option>Recherche et comparaison</option><option>Réseau</option><option>Shell et scripts</option><option>Texte et filtres</option></select>
+<select id="acc"><option value="">Tous les accès</option><option>PATH /bin:/usr/bin</option><option>Hors PATH (/sbin, /usr/sbin)</option></select>
+<select id="st"><option value="">Tout statut</option><option value="allowed">Autorisée (§5)</option><option value="removed">Retirée des missions</option><option value="other">Hors §5</option></select>
+<span class="count" id="count"></span>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Commande</th><th>Type</th><th>Catégorie</th><th>Accès</th><th>Statut §5</th><th class="note-col">Note</th></tr></thead>
+<tbody id="tb">
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="alias shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">alias</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="bg shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">bg</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="break shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">break</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="cd shell et scripts shell (intégrée) path /bin:/usr/bin intégrée au shell ash, pas un fichier."><td class="cmd">cd</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">Intégrée au shell ash, pas un fichier.</td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="command shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">command</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="continue shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">continue</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="eval shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">eval</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="exec shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">exec</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="exit shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">exit</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="export shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">export</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="fg shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">fg</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="getopts shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">getopts</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="hash shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">hash</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="removed" data-s="history shell et scripts shell (intégrée) path /bin:/usr/bin intégrée au shell ash (retirée des missions)."><td class="cmd">history</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b ko">retirée</span></td><td class="note note-col">Intégrée au shell ash (retirée des missions).</td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="jobs shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">jobs</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="local shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">local</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="read shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">read</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="return shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">return</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="set shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">set</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="shift shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">shift</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="source shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">source</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="times shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">times</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="trap shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">trap</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="type shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">type</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ulimit shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">ulimit</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="umask shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">umask</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="unset shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">unset</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="wait shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">wait</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s=". shell et scripts shell (intégrée) path /bin:/usr/bin "><td class="cmd">.</td><td><span class="b shell">Shell (intégrée)</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="[ shell et scripts applet busybox path /bin:/usr/bin aussi intégrée au shell ash."><td class="cmd">[</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Aussi intégrée au shell ash.</td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="[[ shell et scripts applet busybox path /bin:/usr/bin "><td class="cmd">[[</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ar archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">ar</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="arch processus et système applet busybox path /bin:/usr/bin "><td class="cmd">arch</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ash shell et scripts applet busybox path /bin:/usr/bin "><td class="cmd">ash</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="awk texte et filtres applet busybox path /bin:/usr/bin awk fonctionne (busybox awk)."><td class="cmd">awk</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">awk fonctionne (BusyBox awk).</td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="base64 empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">base64</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="basename fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">basename</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Calcul et divers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="bc calcul et divers applet busybox path /bin:/usr/bin "><td class="cmd">bc</td><td><span class="b app">Applet BusyBox</span></td><td>Calcul et divers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="bunzip2 archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">bunzip2</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="busybox processus et système binaire busybox path /bin:/usr/bin multicall : busybox v1.31.1 (2020-07-17)."><td class="cmd">busybox</td><td><span class="b bin">Binaire BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Multicall : BusyBox v1.31.1 (2020-07-17).</td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="bzcat archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">bzcat</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="cat fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">cat</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="chattr fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">chattr</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="chgrp fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">chgrp</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="chmod fichiers et dossiers applet busybox path /bin:/usr/bin chmod +x testé."><td class="cmd">chmod</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">chmod +x testé.</td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="chown fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">chown</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="chrt processus et système applet busybox path /bin:/usr/bin "><td class="cmd">chrt</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="chvt disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">chvt</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="cksum empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">cksum</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="clear disques, périphériques et console applet busybox path /bin:/usr/bin testée."><td class="cmd">clear</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">Testée.</td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="clockdiff réseau binaire séparé path /bin:/usr/bin "><td class="cmd">clockdiff</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Recherche et comparaison" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="cmp recherche et comparaison applet busybox path /bin:/usr/bin "><td class="cmd">cmp</td><td><span class="b app">Applet BusyBox</span></td><td>Recherche et comparaison</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="cp fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">cp</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="cpio archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">cpio</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="crontab processus et système applet busybox path /bin:/usr/bin "><td class="cmd">crontab</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="removed" data-s="curl réseau binaire séparé path /bin:/usr/bin présente dans /usr/bin (mais retirée des missions par le cahier des charges)."><td class="cmd">curl</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b ko">retirée</span></td><td class="note note-col">Présente dans /usr/bin (mais retirée des missions par le cahier des charges).</td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="cut texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">cut</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="date processus et système applet busybox path /bin:/usr/bin date -d 2027-03-05 +%u répond 5 (vendredi). testé."><td class="cmd">date</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">date -d 2027-03-05 +%u répond 5 (vendredi). Testé.</td></tr>
+<tr data-cat="Calcul et divers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="dc calcul et divers applet busybox path /bin:/usr/bin "><td class="cmd">dc</td><td><span class="b app">Applet BusyBox</span></td><td>Calcul et divers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="dd disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">dd</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="deallocvt disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">deallocvt</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="df disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">df</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Recherche et comparaison" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="diff recherche et comparaison applet busybox path /bin:/usr/bin "><td class="cmd">diff</td><td><span class="b app">Applet BusyBox</span></td><td>Recherche et comparaison</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="dirname fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">dirname</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="dmesg processus et système applet busybox path /bin:/usr/bin "><td class="cmd">dmesg</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="dnsdomainname réseau applet busybox path /bin:/usr/bin "><td class="cmd">dnsdomainname</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="dos2unix texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">dos2unix</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="du disques, périphériques et console applet busybox path /bin:/usr/bin présente (non utilisée dans les missions)."><td class="cmd">du</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Présente (non utilisée dans les missions).</td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="dumpkmap disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">dumpkmap</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="echo texte et filtres applet busybox path /bin:/usr/bin intégrée au shell ash (et applet busybox)."><td class="cmd">echo</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">Intégrée au shell ash (et applet BusyBox).</td></tr>
+<tr data-cat="Éditeurs" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ed éditeurs binaire séparé path /bin:/usr/bin "><td class="cmd">ed</td><td><span class="b bin">Binaire séparé</span></td><td>Éditeurs</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="egrep texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">egrep</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="eject disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">eject</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="env processus et système applet busybox path /bin:/usr/bin "><td class="cmd">env</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Calcul et divers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="expr calcul et divers applet busybox path /bin:/usr/bin "><td class="cmd">expr</td><td><span class="b app">Applet BusyBox</span></td><td>Calcul et divers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Calcul et divers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="factor calcul et divers applet busybox path /bin:/usr/bin "><td class="cmd">factor</td><td><span class="b app">Applet BusyBox</span></td><td>Calcul et divers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="fallocate fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">fallocate</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="false shell et scripts applet busybox path /bin:/usr/bin aussi intégrée au shell ash."><td class="cmd">false</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Aussi intégrée au shell ash.</td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="fdflush disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">fdflush</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="fgrep texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">fgrep</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Recherche et comparaison" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="find recherche et comparaison applet busybox path /bin:/usr/bin find -name et -type f testés."><td class="cmd">find</td><td><span class="b app">Applet BusyBox</span></td><td>Recherche et comparaison</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">find -name et -type f testés.</td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="flock processus et système applet busybox path /bin:/usr/bin "><td class="cmd">flock</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="fold texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">fold</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="free processus et système applet busybox path /bin:/usr/bin "><td class="cmd">free</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="fuser processus et système applet busybox path /bin:/usr/bin "><td class="cmd">fuser</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Calcul et divers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="getconf calcul et divers binaire séparé path /bin:/usr/bin "><td class="cmd">getconf</td><td><span class="b bin">Binaire séparé</span></td><td>Calcul et divers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="getopt shell et scripts applet busybox path /bin:/usr/bin "><td class="cmd">getopt</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="grep texte et filtres applet busybox path /bin:/usr/bin grep -r testé. options -c, -i, -v, -n disponibles."><td class="cmd">grep</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">grep -r testé. Options -c, -i, -v, -n disponibles.</td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="gunzip archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">gunzip</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="gzip archives et compression applet busybox path /bin:/usr/bin gzip -dc a.tar.gz | tar -x fonctionne (testé)."><td class="cmd">gzip</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">gzip -dc a.tar.gz | tar -x fonctionne (testé).</td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="head texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">head</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="hexdump empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">hexdump</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Éditeurs" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="hexedit éditeurs applet busybox path /bin:/usr/bin "><td class="cmd">hexedit</td><td><span class="b app">Applet BusyBox</span></td><td>Éditeurs</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="hostid processus et système applet busybox path /bin:/usr/bin "><td class="cmd">hostid</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="hostname processus et système applet busybox path /bin:/usr/bin "><td class="cmd">hostname</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="id processus et système applet busybox path /bin:/usr/bin "><td class="cmd">id</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="install fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">install</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ipcrm processus et système applet busybox path /bin:/usr/bin "><td class="cmd">ipcrm</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ipcs processus et système applet busybox path /bin:/usr/bin "><td class="cmd">ipcs</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Éditeurs" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="joe éditeurs binaire séparé path /bin:/usr/bin "><td class="cmd">joe</td><td><span class="b bin">Binaire séparé</span></td><td>Éditeurs</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="kill processus et système shell (intégrée) path /bin:/usr/bin intégrée au shell ash (et applet busybox). kill -9 testé."><td class="cmd">kill</td><td><span class="b shell">Shell (intégrée)</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">Intégrée au shell ash (et applet BusyBox). kill -9 testé.</td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="killall processus et système applet busybox path /bin:/usr/bin "><td class="cmd">killall</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="last processus et système applet busybox path /bin:/usr/bin "><td class="cmd">last</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ldd processus et système binaire séparé path /bin:/usr/bin "><td class="cmd">ldd</td><td><span class="b bin">Binaire séparé</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Éditeurs" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="less éditeurs applet busybox path /bin:/usr/bin "><td class="cmd">less</td><td><span class="b app">Applet BusyBox</span></td><td>Éditeurs</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="link fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">link</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="links réseau binaire séparé path /bin:/usr/bin "><td class="cmd">links</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="linux32 processus et système applet busybox path /bin:/usr/bin "><td class="cmd">linux32</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="linux64 processus et système applet busybox path /bin:/usr/bin "><td class="cmd">linux64</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ln fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">ln</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="logger processus et système applet busybox path /bin:/usr/bin "><td class="cmd">logger</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="login processus et système applet busybox path /bin:/usr/bin "><td class="cmd">login</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="logname processus et système applet busybox path /bin:/usr/bin "><td class="cmd">logname</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="ls fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">ls</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lsattr fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">lsattr</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lsof processus et système applet busybox path /bin:/usr/bin "><td class="cmd">lsof</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lspci processus et système applet busybox path /bin:/usr/bin "><td class="cmd">lspci</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lsscsi processus et système applet busybox path /bin:/usr/bin "><td class="cmd">lsscsi</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lsusb processus et système applet busybox path /bin:/usr/bin "><td class="cmd">lsusb</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lua shell et scripts binaire séparé path /bin:/usr/bin "><td class="cmd">lua</td><td><span class="b bin">Binaire séparé</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="luac shell et scripts binaire séparé path /bin:/usr/bin "><td class="cmd">luac</td><td><span class="b bin">Binaire séparé</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lzcat archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">lzcat</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lzma archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">lzma</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="lzopcat archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">lzopcat</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="md5sum empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">md5sum</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="mesg processus et système applet busybox path /bin:/usr/bin "><td class="cmd">mesg</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="microcom réseau applet busybox path /bin:/usr/bin "><td class="cmd">microcom</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="mkdir fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">mkdir</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="mkfifo fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">mkfifo</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="mknod fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">mknod</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="mkpasswd processus et système applet busybox path /bin:/usr/bin "><td class="cmd">mkpasswd</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="mktemp fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">mktemp</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Éditeurs" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="more éditeurs applet busybox path /bin:/usr/bin "><td class="cmd">more</td><td><span class="b app">Applet BusyBox</span></td><td>Éditeurs</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="mount disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">mount</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="mountpoint disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">mountpoint</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="mt disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">mt</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="mv fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">mv</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="netstat réseau applet busybox path /bin:/usr/bin "><td class="cmd">netstat</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="nice processus et système applet busybox path /bin:/usr/bin "><td class="cmd">nice</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="nl texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">nl</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="nohup processus et système applet busybox path /bin:/usr/bin "><td class="cmd">nohup</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="nproc processus et système applet busybox path /bin:/usr/bin "><td class="cmd">nproc</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="nslookup réseau applet busybox path /bin:/usr/bin "><td class="cmd">nslookup</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="nuke fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">nuke</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="od empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">od</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="openvt disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">openvt</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="passwd processus et système applet busybox path /bin:/usr/bin "><td class="cmd">passwd</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="paste texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">paste</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="patch texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">patch</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="pidof processus et système applet busybox path /bin:/usr/bin "><td class="cmd">pidof</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ping réseau applet busybox path /bin:/usr/bin "><td class="cmd">ping</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ping6 réseau binaire séparé path /bin:/usr/bin "><td class="cmd">ping6</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Calcul et divers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="pipe_progress calcul et divers applet busybox path /bin:/usr/bin "><td class="cmd">pipe_progress</td><td><span class="b app">Applet BusyBox</span></td><td>Calcul et divers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="printenv processus et système applet busybox path /bin:/usr/bin "><td class="cmd">printenv</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="printf shell et scripts applet busybox path /bin:/usr/bin aussi intégrée au shell ash."><td class="cmd">printf</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Aussi intégrée au shell ash.</td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="ps processus et système applet busybox path /bin:/usr/bin testée : affiche pid, user, command."><td class="cmd">ps</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">Testée : affiche PID, USER, COMMAND.</td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="pwd fichiers et dossiers applet busybox path /bin:/usr/bin intégrée au shell ash (et applet busybox)."><td class="cmd">pwd</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">Intégrée au shell ash (et applet BusyBox).</td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="readlink fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">readlink</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="realpath fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">realpath</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Éditeurs" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="red éditeurs binaire séparé path /bin:/usr/bin "><td class="cmd">red</td><td><span class="b bin">Binaire séparé</span></td><td>Éditeurs</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="renice processus et système applet busybox path /bin:/usr/bin "><td class="cmd">renice</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="reset disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">reset</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="resize disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">resize</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="resume processus et système applet busybox path /bin:/usr/bin "><td class="cmd">resume</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="rm fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">rm</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="rmdir fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">rmdir</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="run-parts processus et système applet busybox path /bin:/usr/bin "><td class="cmd">run-parts</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="sed texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">sed</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="seq texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">seq</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="setarch processus et système applet busybox path /bin:/usr/bin "><td class="cmd">setarch</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="setfattr fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">setfattr</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="setkeycodes disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">setkeycodes</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="setpriv processus et système applet busybox path /bin:/usr/bin "><td class="cmd">setpriv</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="setserial disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">setserial</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="setsid processus et système applet busybox path /bin:/usr/bin "><td class="cmd">setsid</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="sh shell et scripts applet busybox path /bin:/usr/bin shell ash de busybox v1.31.1."><td class="cmd">sh</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Shell ash de BusyBox v1.31.1.</td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="sha1sum empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">sha1sum</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="sha256sum empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">sha256sum</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="sha3sum empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">sha3sum</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="sha512sum empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">sha512sum</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="shred fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">shred</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="sleep processus et système applet busybox path /bin:/usr/bin "><td class="cmd">sleep</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="sort texte et filtres applet busybox path /bin:/usr/bin sort -n testé."><td class="cmd">sort</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">sort -n testé.</td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="strings texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">strings</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="stty disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">stty</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="su processus et système applet busybox path /bin:/usr/bin "><td class="cmd">su</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="svc processus et système applet busybox path /bin:/usr/bin "><td class="cmd">svc</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="svok processus et système applet busybox path /bin:/usr/bin "><td class="cmd">svok</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="sync processus et système applet busybox path /bin:/usr/bin "><td class="cmd">sync</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="tail texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">tail</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="tar archives et compression applet busybox path /bin:/usr/bin présente, mais sans compression : -z est refusé. contournement : zcat / gzip -dc."><td class="cmd">tar</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">Présente, mais sans compression : -z est refusé. Contournement : zcat / gzip -dc.</td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="tcping réseau binaire séparé path /bin:/usr/bin "><td class="cmd">tcping</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="tee texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">tee</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="telnet réseau applet busybox path /bin:/usr/bin "><td class="cmd">telnet</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="test shell et scripts applet busybox path /bin:/usr/bin aussi intégrée au shell ash."><td class="cmd">test</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Aussi intégrée au shell ash.</td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="tftp réseau applet busybox path /bin:/usr/bin "><td class="cmd">tftp</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="time processus et système applet busybox path /bin:/usr/bin "><td class="cmd">time</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="top processus et système applet busybox path /bin:/usr/bin "><td class="cmd">top</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="touch fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">touch</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="tr texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">tr</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="tracepath réseau binaire séparé path /bin:/usr/bin "><td class="cmd">tracepath</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="traceroute réseau applet busybox path /bin:/usr/bin "><td class="cmd">traceroute</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="traceroute6 réseau binaire séparé path /bin:/usr/bin "><td class="cmd">traceroute6</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Shell et scripts" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="true shell et scripts applet busybox path /bin:/usr/bin aussi intégrée au shell ash."><td class="cmd">true</td><td><span class="b app">Applet BusyBox</span></td><td>Shell et scripts</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Aussi intégrée au shell ash.</td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="truncate fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">truncate</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Calcul et divers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="ts calcul et divers applet busybox path /bin:/usr/bin "><td class="cmd">ts</td><td><span class="b app">Applet BusyBox</span></td><td>Calcul et divers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="tty disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">tty</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="umount disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">umount</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="uname processus et système applet busybox path /bin:/usr/bin "><td class="cmd">uname</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="uniq texte et filtres applet busybox path /bin:/usr/bin uniq -c testé."><td class="cmd">uniq</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">uniq -c testé.</td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="unix2dos texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">unix2dos</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Fichiers et dossiers" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="unlink fichiers et dossiers applet busybox path /bin:/usr/bin "><td class="cmd">unlink</td><td><span class="b app">Applet BusyBox</span></td><td>Fichiers et dossiers</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="unlzma archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">unlzma</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="unlzop archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">unlzop</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="unxz archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">unxz</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="unzip archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">unzip</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="uptime processus et système applet busybox path /bin:/usr/bin "><td class="cmd">uptime</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="usleep processus et système applet busybox path /bin:/usr/bin "><td class="cmd">usleep</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="uudecode empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">uudecode</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="uuencode empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">uuencode</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Éditeurs" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="vi éditeurs applet busybox path /bin:/usr/bin "><td class="cmd">vi</td><td><span class="b app">Applet BusyBox</span></td><td>Éditeurs</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="vlock disques, périphériques et console applet busybox path /bin:/usr/bin "><td class="cmd">vlock</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="w processus et système applet busybox path /bin:/usr/bin "><td class="cmd">w</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="watch processus et système applet busybox path /bin:/usr/bin "><td class="cmd">watch</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="wc texte et filtres applet busybox path /bin:/usr/bin wc -c testé."><td class="cmd">wc</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">wc -c testé.</td></tr>
+<tr data-cat="Réseau" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="wget réseau applet busybox path /bin:/usr/bin "><td class="cmd">wget</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Recherche et comparaison" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="which recherche et comparaison applet busybox path /bin:/usr/bin "><td class="cmd">which</td><td><span class="b app">Applet BusyBox</span></td><td>Recherche et comparaison</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="who processus et système applet busybox path /bin:/usr/bin "><td class="cmd">who</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Processus et système" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="whoami processus et système applet busybox path /bin:/usr/bin "><td class="cmd">whoami</td><td><span class="b app">Applet BusyBox</span></td><td>Processus et système</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Recherche et comparaison" data-acc="PATH /bin:/usr/bin" data-st="allowed" data-s="xargs recherche et comparaison applet busybox path /bin:/usr/bin xargs testé."><td class="cmd">xargs</td><td><span class="b app">Applet BusyBox</span></td><td>Recherche et comparaison</td><td>PATH /bin:/usr/bin</td><td><span class="b ok">autorisée</span></td><td class="note note-col">xargs testé.</td></tr>
+<tr data-cat="Empreintes et encodage" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="xxd empreintes et encodage applet busybox path /bin:/usr/bin "><td class="cmd">xxd</td><td><span class="b app">Applet BusyBox</span></td><td>Empreintes et encodage</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="xz archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">xz</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="xzcat archives et compression applet busybox path /bin:/usr/bin "><td class="cmd">xzcat</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Texte et filtres" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="yes texte et filtres applet busybox path /bin:/usr/bin "><td class="cmd">yes</td><td><span class="b app">Applet BusyBox</span></td><td>Texte et filtres</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Archives et compression" data-acc="PATH /bin:/usr/bin" data-st="other" data-s="zcat archives et compression applet busybox path /bin:/usr/bin sert à lire une archive .tar.gz : zcat a.tar.gz | tar -t."><td class="cmd">zcat</td><td><span class="b app">Applet BusyBox</span></td><td>Archives et compression</td><td>PATH /bin:/usr/bin</td><td><span class="b cal">hors §5</span></td><td class="note note-col">Sert à lire une archive .tar.gz : zcat a.tar.gz | tar -t.</td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="addgroup administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">addgroup</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="adduser administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">adduser</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="arp réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">arp</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="arping réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">arping</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="blkid disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">blkid</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="chroot administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">chroot</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="crond administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">crond</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="delgroup administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">delgroup</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="deluser administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">deluser</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="devmem disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">devmem</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="dnsd réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">dnsd</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ether-wake réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">ether-wake</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="fbset disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">fbset</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="fdformat disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">fdformat</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="fdisk disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">fdisk</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="freeramdisk disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">freeramdisk</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="fsck disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">fsck</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="fsfreeze disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">fsfreeze</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="fstrim disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">fstrim</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="getty disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">getty</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="halt administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">halt</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="hdparm disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">hdparm</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="hwclock disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">hwclock</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="i2cdetect disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">i2cdetect</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="i2cdump disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">i2cdump</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="i2cget disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">i2cget</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="i2cset disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">i2cset</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="i2ctransfer disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">i2ctransfer</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ifconfig réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">ifconfig</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ifdown réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">ifdown</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ifup réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">ifup</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="inetd réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">inetd</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="init administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">init</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="insmod disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">insmod</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ip réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">ip</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ipaddr réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">ipaddr</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="iplink réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">iplink</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ipneigh réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">ipneigh</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="iproute réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">iproute</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="iprule réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">iprule</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="iptunnel réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">iptunnel</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="killall5 administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">killall5</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="klogd administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">klogd</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ldconfig administration système binaire séparé hors path (/sbin, /usr/sbin) "><td class="cmd">ldconfig</td><td><span class="b bin">Binaire séparé</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="loadfont disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">loadfont</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="loadkmap disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">loadkmap</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="losetup disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">losetup</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="lsmod disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">lsmod</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="makedevs disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">makedevs</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="mdev disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">mdev</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="mkdosfs disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">mkdosfs</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="mke2fs disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">mke2fs</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="mkswap disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">mkswap</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="modprobe disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">modprobe</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="nameif réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">nameif</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ninfod réseau binaire séparé hors path (/sbin, /usr/sbin) "><td class="cmd">ninfod</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="nologin administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">nologin</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="partprobe disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">partprobe</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="pivot_root administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">pivot_root</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="poweroff administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">poweroff</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="rdate réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">rdate</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="rdisc réseau binaire séparé hors path (/sbin, /usr/sbin) "><td class="cmd">rdisc</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="readprofile administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">readprofile</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="reboot administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">reboot</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="rmmod disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">rmmod</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="route réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">route</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="run-init administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">run-init</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="runlevel administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">runlevel</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="setconsole disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">setconsole</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="setlogcons disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">setlogcons</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="start-stop-daemon administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">start-stop-daemon</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="sulogin administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">sulogin</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="swapoff disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">swapoff</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="swapon disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">swapon</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="switch_root administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">switch_root</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="sysctl administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">sysctl</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="syslogd administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">syslogd</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="tc réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">tc</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="tftpd réseau binaire séparé hors path (/sbin, /usr/sbin) "><td class="cmd">tftpd</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="tinysshd réseau binaire séparé hors path (/sbin, /usr/sbin) "><td class="cmd">tinysshd</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="tinysshd-makekey réseau binaire séparé hors path (/sbin, /usr/sbin) "><td class="cmd">tinysshd-makekey</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="tinysshd-printkey réseau binaire séparé hors path (/sbin, /usr/sbin) "><td class="cmd">tinysshd-printkey</td><td><span class="b bin">Binaire séparé</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Disques, périphériques et console" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="ubirename disques, périphériques et console applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">ubirename</td><td><span class="b app">Applet BusyBox</span></td><td>Disques, périphériques et console</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="udhcpc réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">udhcpc</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="uevent administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">uevent</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Réseau" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="vconfig réseau applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">vconfig</td><td><span class="b app">Applet BusyBox</span></td><td>Réseau</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+<tr data-cat="Administration système" data-acc="Hors PATH (/sbin, /usr/sbin)" data-st="other" data-s="watchdog administration système applet busybox hors path (/sbin, /usr/sbin) "><td class="cmd">watchdog</td><td><span class="b app">Applet BusyBox</span></td><td>Administration système</td><td>Hors PATH (/sbin, /usr/sbin)</td><td><span class="b cal">hors §5</span></td><td class="note note-col"></td></tr>
+</tbody></table></div>
+</div>
+<p class="foot"><b>Méthode :</b> extraction de l'état de la VM depuis <code>prototype_vrai_linux/lib/data.js</code>, démarrage du prototype en local, puis exécution de <code>busybox --list</code>, <code>ls /bin /usr/bin /sbin /usr/sbin</code>, <code>command -v</code> et <code>command -V</code> dans le shell. Tests d'options exécutés dans la VM : <code>date -d</code>, <code>tar</code>, <code>zcat</code>, <code>gzip -dc</code>, <code>grep -r</code>, <code>find</code>, <code>sort -n</code>, <code>uniq -c</code>, <code>wc -c</code>, <code>awk</code>, <code>xargs</code>, <code>chmod +x</code>, <code>./script</code>, <code>ps</code>, <code>kill -9</code>. Inventaire établi le 24 décembre 2026. Les commandes de /sbin et /usr/sbin existent dans l'image mais ne sont pas dans le PATH de l'étudiant (<code>/bin:/usr/bin</code>).</p>
+</div>
+<script>
+const q = document.getElementById('q'),
+  cat = document.getElementById('cat'),
+  acc = document.getElementById('acc'),
+  st = document.getElementById('st'),
+  count = document.getElementById('count');
+const trs = [...document.querySelectorAll('#tb tr')];
+
+function apply() {
+  const s = q.value.trim().toLowerCase(),
+    c = cat.value,
+    a = acc.value,
+    k = st.value;
+  let n = 0;
+  for (const tr of trs) {
+    const ok = (!s || tr.dataset.s.includes(s)) && (!c || tr.dataset.cat === c) && (!a || tr.dataset.acc === a) && (!k || tr.dataset.st === k);
+    tr.style.display = ok ? '' : 'none';
+    if (ok) n++;
+  }
+  count.textContent = n + ' commande' + (n > 1 ? 's' : '') + ' affichée' + (n > 1 ? 's' : '');
+}
+[q, cat, acc, st].forEach(e => e.addEventListener('input', apply));
+apply();
+</script>
+</body></html>
